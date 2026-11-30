@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards RC</title>
+<meta name="description" content="Flashcards et quiz interactifs : les condensateurs et le dipôle RC (révision bac).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb; --bg2:#eaeef7; --panel:#ffffff; --panel2:#f8f9fd; --ink:#18202f; --muted:#5e6880; --line:#dfe4ef;
+  --accent:#5b4bdb; --accent2:#7c6cf0; --accentSoft:#ecebfd;
+  --i:#d62f2f; --u:#1f5ad6; --r:#0f8a47; --c:#7c3aed; --q:#e2680c; --qn:#0891b2; --e:#b98500; --t:#c0267a;
+  --easy:#16a34a; --med:#d97706; --hard:#dc2626;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 28px rgba(20,30,60,.08);
+  --shadow2:0 18px 50px rgba(20,30,60,.16);
+  --radius:20px;
+}
+:root[data-theme="dark"]{
+  --bg:#0e121b; --bg2:#141a26; --panel:#171e2c; --panel2:#1c2435; --ink:#e8ecf5; --muted:#9aa5bd; --line:#2a3447;
+  --accent:#8b7dff; --accent2:#a497ff; --accentSoft:#252248;
+  --i:#ff6b6b; --u:#6aa2ff; --r:#3ccf7f; --c:#b48cff; --q:#ff9b4a; --qn:#38c6e0; --e:#f0c040; --t:#ff6fb5;
+  --easy:#34d399; --med:#fbbf24; --hard:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);
+  --shadow2:0 18px 50px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.ar{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif;direction:rtl;text-align:right;line-height:1.9;font-size:1.04em}
+/* ---------- header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.logo .mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--c));display:grid;place-items:center;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:0}
+.search{flex:1;position:relative;max-width:420px;margin-left:auto}
+.search input{width:100%;padding:10px 14px 10px 38px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:.95rem;outline:none;transition:border .2s,box-shadow .2s}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accentSoft)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;flex:none;transition:transform .15s,background .2s}
+.iconbtn:hover{transform:translateY(-1px)}
+nav.tabs{max-width:1180px;margin:0 auto;padding:0 16px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:10px;font-weight:600;font-size:.92rem;white-space:nowrap;display:flex;gap:7px;align-items:center;transition:background .2s,color .2s}
+.tab:hover{background:var(--panel2);color:var(--ink)}
+.tab.on{background:var(--accentSoft);color:var(--accent)}
+.badge{background:var(--hard);color:#fff;border-radius:99px;font-size:.7rem;padding:1px 7px;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.view{display:none;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2,h3{letter-spacing:-.02em;margin:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+/* ---------- dashboard */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:26px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font-size:2rem;font-weight:800;display:block;line-height:1}
+.ring .val span{font-size:.75rem;color:var(--muted)}
+.hero h1{font-size:1.7rem}
+.hero p{margin:6px 0 16px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+.stat{padding:16px}
+.stat b{font-size:1.6rem;font-weight:800;display:block}
+.stat span{color:var(--muted);font-size:.82rem}
+.stat i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cat{padding:16px;cursor:pointer;transition:transform .15s,box-shadow .2s;text-align:left;color:var(--ink);font:inherit}
+.cat:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.cat .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cat h3{font-size:1rem}
+.cat .meta{font-size:.8rem;color:var(--muted);margin:4px 0 10px}
+.prog{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;display:flex}
+.prog i{display:block;height:100%;transition:width .5s}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.sec-title{display:flex;justify-content:space-between;align-items:end;margin:26px 0 12px;gap:12px;flex-wrap:wrap}
+.sec-title h2{font-size:1.15rem}
+/* ---------- chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:thin}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:99px;font-size:.84rem;font-weight:600;white-space:nowrap;display:flex;gap:6px;align-items:center;transition:all .2s}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{opacity:.65;font-weight:500}
+/* ---------- flashcard */
+.study{display:grid;grid-template-columns:1fr;gap:14px}
+.deckinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.deckinfo .prog{flex:1;min-width:120px;max-width:360px}
+.scene{perspective:1800px}
+.card{position:relative;width:100%;min-height:500px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.75,.25,1);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow2);overflow:hidden;display:flex;flex-direction:column}
+.face.back{transform:rotateY(180deg)}
+.face .head{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line);gap:10px}
+.tag{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
+.rated{font-size:.75rem;font-weight:700}
+.front .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 34px;gap:18px}
+.front .q{font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:700;letter-spacing:-.015em;max-width:760px}
+.front .hint{font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.front .num{font-size:.8rem;color:var(--muted)}
+.back .body{flex:1;overflow-y:auto;padding:20px 24px 24px;cursor:auto}
+.back .qq{font-size:.88rem;color:var(--muted);font-weight:600;margin-bottom:10px}
+.blk{margin:0 0 14px}
+.blk h4{margin:0 0 6px;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ans{font-size:1.02rem}
+.ans p{margin:.3em 0}
+.ans ul{margin:.3em 0;padding-left:1.2em}
+.fbox{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+.tnbox{background:color-mix(in srgb,var(--q) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--q) 25%,var(--line));border-radius:14px;padding:10px 16px}
+.exbox{background:color-mix(in srgb,var(--r) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--r) 22%,var(--line));border-radius:14px;padding:10px 16px}
+.fig{display:flex;justify-content:center;margin:6px 0 10px}
+.fig svg{max-width:100%;height:auto}
+.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.controls .grp{display:flex;gap:8px;flex-wrap:wrap}
+.rate{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:46px;align-items:center}
+.rate .btn{min-width:120px;justify-content:center}
+.rate .easy{color:var(--easy);border-color:color-mix(in srgb,var(--easy) 45%,var(--line))}
+.rate .med{color:var(--med);border-color:color-mix(in srgb,var(--med) 45%,var(--line))}
+.rate .hard{color:var(--hard);border-color:color-mix(in srgb,var(--hard) 45%,var(--line))}
+.rate .btn.sel{color:#fff}
+.rate .easy.sel{background:var(--easy)} .rate .med.sel{background:var(--med)} .rate .hard.sel{background:var(--hard)}
+.kbd{font-size:.72rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 5px;color:var(--muted)}
+.empty{padding:50px 24px;text-align:center}
+.empty h3{margin-bottom:8px}
+/* ---------- quiz */
+.qwrap{max-width:820px;margin:0 auto}
+.qsetup{padding:26px}
+.qsetup .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:600;color:var(--muted)}
+select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:.95rem}
+.qcard{padding:26px}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:12px;gap:10px}
+.qtext{font-size:1.2rem;font-weight:700;margin:6px 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--panel2);color:var(--ink);padding:13px 16px;border-radius:14px;font-size:1rem;display:flex;gap:12px;align-items:center;transition:all .2s}
+.opt:hover:not(:disabled){border-color:var(--accent);transform:translateX(3px)}
+.opt .l{width:28px;height:28px;border-radius:9px;background:var(--bg2);display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.opt.ok{border-color:var(--easy);background:color-mix(in srgb,var(--easy) 12%,var(--panel))}
+.opt.ok .l{background:var(--easy);color:#fff}
+.opt.ko{border-color:var(--hard);background:color-mix(in srgb,var(--hard) 12%,var(--panel))}
+.opt.ko .l{background:var(--hard);color:#fff}
+.opt:disabled{cursor:default}
+.why{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);display:none}
+.why.on{display:block;animation:fade .3s}
+.why b.okt{color:var(--easy)} .why b.kot{color:var(--hard)}
+.score{text-align:center;padding:30px}
+.score .big{font-size:3.2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.review-list{text-align:left;margin-top:18px;display:grid;gap:10px}
+.review-list .it{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:.92rem}
+/* ---------- colored math */
+.ci{color:var(--i)} .cu{color:var(--u)} .cr{color:var(--r)} .cc{color:var(--c)} .cq{color:var(--q)} .ce{color:var(--e)} .ct{color:var(--t)}
+mjx-container{font-size:108%!important}
+mjx-container[display="true"]{margin:.4em 0!important}
+/* svg palette */
+.sv-ink{stroke:var(--ink);fill:none} .sv-i{stroke:var(--i);fill:none} .sv-u{stroke:var(--u);fill:none} .sv-r{stroke:var(--r);fill:none}
+.sv-c{stroke:var(--c);fill:none} .sv-e{stroke:var(--e);fill:none} .sv-t{stroke:var(--t);fill:none} .sv-m{stroke:var(--muted);fill:none}
+.sf-ink{fill:var(--ink)} .sf-i{fill:var(--i)} .sf-u{fill:var(--u)} .sf-r{fill:var(--r)} .sf-c{fill:var(--c)} .sf-q{fill:var(--q)} .sf-qn{fill:var(--qn)} .sf-m{fill:var(--muted)} .sf-t{fill:var(--t)}
+svg text{font-family:Inter,sans-serif;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:.9rem;opacity:0;transition:all .3s;z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:820px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats .stat:first-child{grid-column:span 2}
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .hero .btns{justify-content:center}
+  .logo small{display:none}
+}
+@media (max-width:560px){
+  .bar{flex-wrap:wrap}
+  .search{order:3;max-width:none;flex-basis:100%}
+  .card{min-height:540px}
+  .front .body{padding:22px 18px}
+  .back .body{padding:16px}
+  .rate .btn{min-width:0;flex:1}
+  .qsetup .row{grid-template-columns:1fr}
+  .controls .grp{flex:1}
+  .controls .grp .btn{flex:1;justify-content:center}
+  .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>
+(function(){try{var t=localStorage.getItem('rc-theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}})();
+window.MathJax={
+  tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$']],
+    macros:{cI:['\\class{ci}{#1}',1],cU:['\\class{cu}{#1}',1],cR:['\\class{cr}{#1}',1],cC:['\\class{cc}{#1}',1],
+            cQ:['\\class{cq}{#1}',1],cE:['\\class{ce}{#1}',1],cT:['\\class{ct}{#1}',1]}},
+  options:{enableMenu:false},
+  chtml:{scale:1},
+  startup:{typeset:false,ready:function(){MathJax.startup.defaultReady();window.__mjReady=true;if(window.__onMJ)window.__onMJ();}}
+};
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">
+      <div class="mark"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2 10h6M12 10h6M8 3v14M12 3v14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+      <div>Condensateur &amp; RC<small>Flashcards · Quiz · Révision bac</small></div>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Rechercher un concept, une formule (ex. τ, énergie, ln)…" autocomplete="off">
+    </div>
+    <button class="iconbtn" id="themeBtn" title="Mode clair / sombre" aria-label="Changer de thème"></button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-v="dash">Tableau de bord</button>
+    <button class="tab" data-v="cards">Flashcards</button>
+    <button class="tab" data-v="revise">Révision ciblée <span class="badge" id="revBadge">0</span></button>
+    <button class="tab" data-v="quiz">Quiz QCM</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= DASHBOARD -->
+  <section class="view on" id="v-dash">
+    <div class="panel hero">
+      <div class="ring" id="ring"></div>
+      <div>
+        <h1>Révise tout le chapitre, carte par carte</h1>
+        <p>Condensateurs, dipôle RC, équations différentielles, constante de temps, courbes et exercices. Définitions en français, explications en tunisien <span class="ar" style="display:inline">بالتونسي</span>.</p>
+        <div class="btns">
+          <button class="btn primary" data-go="cards">Commencer / reprendre</button>
+          <button class="btn" data-go="revise">Réviser mes cartes difficiles</button>
+          <button class="btn" data-go="quiz">Lancer un quiz</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="sec-title"><h2>Par chapitre</h2><span class="muted" style="font-size:.85rem">Clique sur un chapitre pour l'étudier</span></div>
+    <div class="cats" id="catGrid"></div>
+    <div class="sec-title"><h2>Raccourcis clavier</h2>
+      <button class="btn ghost" id="resetBtn">Réinitialiser ma progression</button></div>
+    <div class="panel" style="padding:16px;font-size:.88rem" >
+      <span class="kbd">Espace</span> retourner &nbsp;·&nbsp; <span class="kbd">←</span> <span class="kbd">→</span> précédente / suivante &nbsp;·&nbsp;
+      <span class="kbd">1</span> facile &nbsp; <span class="kbd">2</span> moyen &nbsp; <span class="kbd">3</span> difficile &nbsp;·&nbsp; <span class="kbd">S</span> mélanger
+    </div>
+  </section>
+
+  <!-- ================= FLASHCARDS -->
+  <section class="view" id="v-cards">
+    <div class="chips" id="chips"></div>
+    <div class="study" id="study"></div>
+  </section>
+
+  <!-- ================= REVISION -->
+  <section class="view" id="v-revise">
+    <div class="study" id="studyRev"></div>
+  </section>
+
+  <!-- ================= QUIZ -->
+  <section class="view" id="v-quiz">
+    <div class="qwrap" id="quizBox"></div>
+  </section>
+</main>
+<footer>Progression enregistrée localement dans ton navigateur · Formules affichées avec MathJax (connexion Internet requise pour le rendu des équations).</footer>
+<div class="toast" id="toast"></div>
+
+<!-- =====================================================================
+     DONNÉES : cartes (@card id catégorie | question) et QCM (@quiz catégorie carte | question)
+     Champs : A: réponse · TN: explication tunisienne · EX: exemple · FIG: schéma
+     ===================================================================== -->
+<script type="text/plain" id="data">
+@card cond-1 cond | Qu'est-ce qu'un condensateur ?
+A: Un <b>condensateur</b> est un dipôle formé de <b>deux armatures conductrices</b> placées face à face et séparées par un <b>isolant</b> (le diélectrique). Il sert à <b>stocker des charges électriques</b> et donc de l'<b>énergie</b>.
+FIG: structure
+TN: le condensateur هو زوز plaques conductrices (les armatures) وجه لوجه، وبيناتهم isolant. دورو يخزّن les charges، يعني يخزّن طاقة كهربائية.
+
+@card cond-2 cond | Pourquoi le courant ne traverse-t-il jamais un condensateur ?
+A: Entre les armatures se trouve un <b>isolant</b> : aucune charge ne peut le traverser. Pendant la charge, les électrons quittent l'armature A et arrivent sur l'armature B <b>en faisant le tour par le circuit extérieur</b>. Le courant circule dans les fils, jamais à travers le diélectrique.
+TN: الـ isolant ما يخلّي حتى électron يتعدّى. les électrons يدورو من الـ circuit extérieur، موش من وسط le condensateur.
+
+@card cond-3 cond | Quel est le symbole d'un condensateur ? Qu'est-ce qu'un condensateur polarisé ?
+A: Deux traits parallèles (les armatures), notés $\cC{C}$. Un condensateur <b>polarisé</b> (chimique) possède une borne <b>+</b> : il doit être branché dans le bon sens, sinon il peut être détruit.
+FIG: symbol
+TN: نرسموه بزوز خطوط متوازيين. le condensateur chimique عندو borne plus: لازم تركبو في الاتجاه الصحيح.
+
+@card cond-4 cond | Décris le mécanisme de la charge d'un condensateur relié à un générateur.
+A: Le générateur arrache des électrons à l'armature A (reliée à sa borne +) et les pousse vers l'armature B (reliée à sa borne −). A devient positive ($\cQ{+q}$), B négative ($-q$). Une tension $\cU{u_C}$ apparaît. Quand $\cU{u_C} = \cU{E}$, plus rien ne pousse les électrons : $\cI{i} = 0$, le condensateur est chargé.
+FIG: chargeMech
+TN: الـ générateur ينحّي électrons من A ويدزّهم لـ B. A تولي positive و B négative. كي u C توصل لـ E، le courant يوقف.
+
+@card cond-5 cond | Que se passe-t-il lors de la décharge d'un condensateur ?
+A: Si on relie les deux armatures par un conducteur (résistance, lampe), les électrons en excès sur B reviennent vers A à travers le circuit extérieur. Le courant circule <b>en sens inverse</b> de la charge, $q$ et $\cU{u_C}$ diminuent jusqu'à zéro. L'énergie stockée est restituée (la lampe s'allume brièvement).
+TN: كي نربطو الزوز armatures، les électrons يرجعو من B لـ A. le courant يمشي بالعكس، والطاقة تخرج (الـ lampe تشعل شوية).
+
+@card cond-6 cond | Pourquoi a-t-on toujours $q_A = -q_B$ ?
+A: Les électrons gagnés par B sont exactement ceux perdus par A (conservation de la charge). Les deux armatures portent donc des charges <b>opposées</b>. On appelle <b>charge du condensateur</b> $q = q_A$, la charge de l'armature vers laquelle est orienté le courant.
+TN: قدّاش A تخسر électrons، B تربح نفس العدد بالضبط. هاذا علاش q A égale moins q B.
+
+@card cond-7 cond | Quelle est la capacité d'un condensateur plan ?
+A: $$\cC{C} = \frac{\varepsilon\, S}{e}\qquad \varepsilon = \varepsilon_0\,\varepsilon_r$$
+<ul><li>$S$ : surface des armatures en regard (m²)</li><li>$e$ : épaisseur de l'isolant (m)</li><li>$\varepsilon_0 = 8{,}85\times10^{-12}\ \mathrm{F\,m^{-1}}$ (vide), $\varepsilon_r$ : permittivité relative de l'isolant</li></ul>
+TN: كل ما S أكبر و e أصغر (les armatures قريبين)، كل ما la capacité أكبر.
+EX: $S = 0{,}01\ \mathrm{m^2}$, $e = 0{,}1\ \mathrm{mm}$, air : $C = \dfrac{8{,}85\times10^{-12}\times 0{,}01}{10^{-4}} \approx 8{,}9\times10^{-10}\ \mathrm{F} \approx 0{,}9\ \mathrm{nF}$.
+
+@card cond-8 cond | Qu'est-ce que la tension de service (ou de claquage) ?
+A: C'est la tension maximale que le condensateur peut supporter, indiquée par le fabricant. Au-delà, l'isolant est détruit : c'est le <b>claquage</b> (le condensateur devient un court-circuit ou explose).
+TN: ما تفوتش la tension de service. كان تفوتها، الـ isolant يتحرق (claquage).
+
+@card cond-9 cond | Un condensateur chargé puis débranché perd-il sa charge ?
+A: Non (idéalement) : <b>isolé, il conserve sa charge</b> et donc sa tension — il a une « mémoire ». C'est pourquoi un gros condensateur sous haute tension reste <b>dangereux</b> même débranché.
+TN: condensateur chargé ومعزول يقعد chargé. ردّ بالك: ينجم يضربك حتى وهو مفصول.
+
+@card cond-10 cond | Comment augmenter la capacité d'un condensateur plan ?
+A: D'après $\cC{C} = \dfrac{\varepsilon S}{e}$ : augmenter la surface $S$ des armatures, diminuer l'épaisseur $e$ de l'isolant, ou choisir un isolant de plus grande permittivité $\varepsilon_r$.
+TN: تكبّر S، تصغّر e، ولا تختار isolant عندو ε r أكبر.
+
+@card cond-11 cond | Comment sait-on qu'un condensateur est complètement chargé ?
+A: Quand le courant s'annule : $\cI{i} = 0$, donc $\cU{u_C}$ est constante. Sous un générateur de tension $E$ : $\cU{u_C} = \cU{E}$ et $q = Q_0 = \cC{C}\cU{E}$. En pratique, c'est le cas au bout de $5\cT{\tau}$.
+TN: كي i يولي zéro و u C تساوي E. في الواقع بعد cinq tau.
+
+@card gr-1 grand | Définis la charge $q$ d'un condensateur et son unité.
+A: $q = q_A = -q_B$ : charge de l'armature A (vers laquelle on oriente $\cI{i}$). Unité : le <b>coulomb</b> (C). Elle est liée à la tension par $\cQ{q} = \cC{C}\,\cU{u_C}$.
+TN: la charge q هي متاع l'armature A، تتقاس بالـ coulomb.
+
+@card gr-2 grand | Quelle relation lie l'intensité $i$ et la charge $q$ ?
+A: $$\cI{i} = \frac{dq}{dt} = \cC{C}\,\frac{d\cU{u_C}}{dt}$$ L'intensité est la <b>dérivée de la charge</b> par rapport au temps : la quantité de charge arrivant sur l'armature A par seconde (convention : $i$ orienté vers A).
+TN: l'intensité هي قدّاش من charge توصل في كل ثانية: la dérivée متاع q.
+
+@card gr-3 grand | Que signifie le signe de $i$ pour un condensateur ?
+A: <ul><li>$\cI{i} > 0$ : $q$ augmente → le condensateur se <b>charge</b>.</li><li>$\cI{i} < 0$ : $q$ diminue → il se <b>décharge</b> (le courant réel sort de A).</li><li>$\cI{i} = 0$ : $q$ constante.</li></ul>
+TN: i positif يعني يتشحن، i négatif يعني يتفرّغ. le signe moins موش غلطة.
+
+@card gr-4 grand | Énonce la relation fondamentale du condensateur.
+A: $$\cQ{q} = \cC{C}\,\cU{u_C}$$ La charge est proportionnelle à la tension. Le coefficient $\cC{C}$ est la <b>capacité</b> : l'aptitude du condensateur à stocker des charges. Pour une même tension, plus $C$ est grand, plus il stocke de charges.
+TN: q égale C u C. la capacité هي قدرة le condensateur باش يخزّن charges.
+
+@card gr-5 grand | Quelle est l'unité de capacité ? Que vaut 1 F ?
+A: Le <b>farad</b> (F). D'après $C = q/u$ : $1\ \mathrm{F} = 1\ \mathrm{C\cdot V^{-1}}$. C'est une unité énorme : on utilise surtout le µF, le nF et le pF.
+TN: الـ farad كبير برشا، هاذا علاش نستعملو µF و nF و pF.
+
+@card gr-6 grand | Donne les sous-multiples du farad.
+A: <ul><li>1 mF = $10^{-3}$ F</li><li>1 µF = $10^{-6}$ F</li><li>1 nF = $10^{-9}$ F</li><li>1 pF = $10^{-12}$ F</li></ul>
+EX: $470\ \mu\mathrm{F} = 4{,}7\times10^{-4}$ F ; $2{,}2$ nF $= 2{,}2\times10^{-9}$ F ; $0{,}1\ \mu$F $= 100$ nF.
+TN: ديما حوّل للـ farad قبل ما تحسب!
+
+@card gr-7 grand | Que deviennent $q$ et $u_C$ si on charge un condensateur à courant constant $I$ ?
+A: Si $I$ est constant et $q(0)=0$ : $$\cQ{q} = \cI{I}\,t \qquad \cU{u_C} = \frac{\cI{I}}{\cC{C}}\,t$$ $u_C(t)$ est une droite de pente $a = I/C$, d'où $\cC{C} = I/a$ (méthode expérimentale de mesure de $C$).
+FIG: constI
+TN: بـ courant constant، u C تطلع كيف droite. الـ pente تساوي I sur C.
+EX: $I = 20\ \mu$A, pente $0{,}4$ V/s → $C = \dfrac{2\times10^{-5}}{0{,}4} = 50\ \mu$F.
+
+@card gr-8 grand | Quelle est l'énergie stockée dans un condensateur ?
+A: $$\cE{E_e} = \frac12\,\cC{C}\,\cU{u_C}^2 = \frac{\cQ{q}^2}{2\cC{C}} = \frac12\,\cQ{q}\,\cU{u_C}$$ en joules (J), avec $C$ en F et $u_C$ en V.
+TN: الطاقة E e égale un demi C u C carré، بالـ joule.
+EX: $C = 100\ \mu$F sous $12$ V : $E_e = \tfrac12\times10^{-4}\times144 = 7{,}2$ mJ.
+
+@card gr-9 grand | Démontre l'expression de l'énergie $E_e = \frac12 C u_C^2$.
+A: Puissance reçue : $p = \cU{u_C}\,\cI{i}$ avec $\cI{i} = C\,\dfrac{du_C}{dt}$, donc $$p = C\,u_C\,\frac{du_C}{dt} = \frac{d}{dt}\Big(\frac12 C u_C^2\Big)$$ La puissance est la dérivée de l'énergie stockée : $E_e = \frac12 C u_C^2$ (nulle quand $u_C = 0$).
+TN: p égale u C fois i، وكي نعوّضو i نلقاو dérivée متاع un demi C u C carré. هاذي هي الطاقة.
+
+@card gr-10 grand | Si on double la tension d'un condensateur, que devient son énergie ?
+A: Elle est <b>multipliée par 4</b>, car $E_e \propto u_C^2$. Inversement, pour diviser l'énergie par 2, il suffit de diviser la tension par $\sqrt2$.
+TN: الطاقة تتبدّل كيف مربّع la tension: tension × 2 يعني طاقة × 4.
+
+@card gr-11 grand | Qu'est-ce que la convention récepteur ?
+A: Pour un récepteur (résistance, condensateur), la flèche de tension est dessinée <b>en sens inverse</b> du courant. On a alors $\cU{u_R} = \cR{R}\,\cI{i}$ et $\cI{i} = C\,\dfrac{du_C}{dt}$ (avec $i$ orienté vers l'armature A).
+FIG: circuit
+TN: flèche متاع la tension عكس flèche متاع le courant. هكا les relations يجيو بلاش signe moins.
+
+@card gr-12 grand | Énonce la loi des mailles pour un circuit RC (charge et décharge).
+A: Additivité des tensions : <ul><li>Charge (K en 1) : $\cU{u_R} + \cU{u_C} = \cU{E}$</li><li>Décharge (K en 2) : $\cU{u_R} + \cU{u_C} = 0$</li></ul>
+TN: la tension متاع الـ générateur تتقسم بين R و C. في la décharge، ماعادش générateur، المجموع zéro.
+
+@card rc-1 rc | Qu'est-ce qu'un dipôle RC ?
+A: L'association <b>en série</b> d'un conducteur ohmique de résistance $\cR{R}$ et d'un condensateur de capacité $\cC{C}$.
+TN: résistance و condensateur مركّبين en série.
+
+@card rc-2 rc | Quel est le rôle de la résistance dans un dipôle RC ?
+A: Elle <b>limite l'intensité</b> du courant ($I_0 = E/R$) et donc la vitesse d'arrivée des charges : elle fixe, avec $C$, la <b>durée</b> de la charge et de la décharge ($\tau = RC$). Elle ne change pas la valeur finale $u_C = E$.
+TN: la résistance تنقّص le courant، يعني تبطّى la charge. أما القيمة النهائية تقعد E.
+
+@card rc-3 rc | Décris le montage d'étude d'un dipôle RC.
+A: Générateur de tension continue $\cU{E}$, commutateur $K$ à deux positions, résistance $\cR{R}$, condensateur $\cC{C}$ (armatures A et B). <b>K en 1</b> : charge. <b>K en 2</b> : le générateur est retiré, le condensateur se décharge dans $R$.
+FIG: circuit
+TN: K في 1 يتشحن، K في 2 يتفرّغ في la résistance.
+
+@card rc-4 rc | Qu'est-ce qu'un échelon de tension ?
+A: Une tension qui passe brusquement de $0$ à une valeur constante $E$ à $t = 0$ (fermeture de K en position 1). Un GBF « créneaux » fournit une succession d'échelons montants et descendants.
+TN: tension تقفز فجأة من zéro لـ E.
+
+@card rc-5 rc | Quelles sont les 3 relations qui permettent d'analyser tout circuit RC ?
+A: <ol><li>Loi des mailles : $u_R + u_C = E$ (ou $0$)</li><li>Loi d'Ohm : $\cU{u_R} = \cR{R}\,\cI{i}$</li><li>Condensateur : $\cI{i} = \dfrac{dq}{dt} = \cC{C}\,\dfrac{du_C}{dt}$</li></ol>
+TN: هالثلاثة علاقات يكفيوك باش تحلّ أي تمرين RC.
+
+@card rc-6 rc | Pourquoi la tension $u_C$ est-elle continue (sans saut) ?
+A: L'énergie $\frac12 C u_C^2$ ne peut pas varier instantanément : un saut demanderait une puissance infinie (et un courant infini, $i = C\,du_C/dt$). En revanche, $\cI{i}$ et $\cU{u_R}$ <b>peuvent</b> varier brutalement.
+TN: u C ما تقفزش خاطر الطاقة ما تتبدّلش في لحظة. أما i و u R ينجمو يقفزو.
+
+@card rc-7 rc | Comment se comporte un condensateur à $t = 0$ (déchargé) et en régime permanent ?
+A: <ul><li>Déchargé, à la fermeture : $u_C = 0$ → il se comporte comme un <b>fil</b> ; $i(0) = E/R$ maximal.</li><li>Régime permanent continu : $u_C$ constante → $i = 0$ → il se comporte comme un <b>interrupteur ouvert</b>.</li></ul>
+TN: في البداية كيف fil، وفي le régime permanent كيف interrupteur ouvert.
+
+@card rc-8 rc | Distingue régime transitoire et régime permanent.
+A: <b>Régime transitoire</b> : les grandeurs ($u_C$, $i$, $u_R$) évoluent (environ de $0$ à $5\tau$). <b>Régime permanent</b> : elles sont constantes ($i = 0$, $u_C = E$ en charge ou $0$ en décharge).
+TN: transitoire: les grandeurs يتبدّلو. permanent: ثابتين.
+
+@card rc-9 rc | Fais le bilan énergétique de la charge d'un condensateur sous $E$.
+A: Générateur : $W_g = Q_0\,E = C E^2$. Condensateur : $E_e = \frac12 C E^2$. Résistance (effet Joule) : $W_J = C E^2 - \frac12 C E^2 = \frac12 CE^2$. <b>La moitié de l'énergie est dissipée, quelle que soit $R$.</b>
+TN: النص من الطاقة يتخزّن والنص يتحرق في R، مهما كانت R.
+EX: $C = 10\ \mu$F, $E = 10$ V : $W_g = 1$ mJ, $E_e = 0{,}5$ mJ, $W_J = 0{,}5$ mJ.
+
+@card rc-10 rc | Cite des applications du condensateur et du dipôle RC.
+A: <ul><li><b>Flash</b> : charge lente puis décharge très rapide (petit τ) dans la lampe.</li><li><b>Défibrillateur</b> : ≈ 100 µF sous 2000 V → $E_e = 200$ J.</li><li><b>Temporisation</b> (minuterie, essuie-glace) : durée réglée par $\tau = RC$.</li><li><b>Lissage</b> des tensions dans les alimentations.</li><li><b>Mémoires DRAM</b>, écrans tactiles capacitifs.</li></ul>
+TN: le condensateur موجود في الـ flash، le défibrillateur، les minuteries، les chargeurs، والتليفون.
+
+@card ch-1 charge | Établis l'équation différentielle de la charge en $u_C$.
+A: Loi des mailles : $u_R + u_C = E$. Avec $u_R = R\,i$ et $i = C\,\dfrac{du_C}{dt}$ : $$\cR{R}\cC{C}\,\frac{d\cU{u_C}}{dt} + \cU{u_C} = \cU{E}\quad\Longleftrightarrow\quad \frac{du_C}{dt} + \frac{u_C}{\tau} = \frac{E}{\tau}$$
+TN: نبداو من la loi des mailles، نعوّضو u R بـ R i و i بـ C du C sur dt.
+
+@card ch-2 charge | Donne l'expression de $u_C(t)$ pendant la charge.
+A: $$\cU{u_C(t)} = \cU{E}\left(1 - e^{-t/\cT{\tau}}\right),\qquad \cT{\tau} = \cR{R}\cC{C}$$ $u_C(0) = 0$ et $u_C \to E$ quand $t \to \infty$.
+FIG: chargeU
+TN: u C تبدا من zéro وتطلع لـ E بشوية بشوية.
+
+@card ch-3 charge | Donne $i(t)$ pendant la charge et justifie.
+A: $i = C\,\dfrac{du_C}{dt} = C\cdot\dfrac{E}{\tau}\,e^{-t/\tau} = \dfrac{CE}{RC}e^{-t/\tau}$, donc $$\cI{i(t)} = \frac{E}{R}\,e^{-t/\tau} = I_0\,e^{-t/\tau}$$ Maximal à $t = 0$ ($I_0 = E/R$), il décroît vers 0.
+FIG: chargeI
+TN: i يبدا من E sur R ويهبط لـ zéro.
+
+@card ch-4 charge | Donne $u_R(t)$ pendant la charge. Vérifie la loi des mailles.
+A: $\cU{u_R} = R\,i = E\,e^{-t/\tau}$. Vérification : $u_R + u_C = E e^{-t/\tau} + E - E e^{-t/\tau} = E$ ✔. $u_R$ a la même forme que $i$.
+TN: u R عندها نفس الشكل متاع i، خاطر u R égale R i.
+
+@card ch-5 charge | Donne $q(t)$ pendant la charge.
+A: $$\cQ{q(t)} = C\,u_C = C E\left(1 - e^{-t/\tau}\right) = Q_0\left(1 - e^{-t/\tau}\right)$$ avec $Q_0 = CE$ la charge finale.
+TN: q تبدا من zéro وتوصل لـ Q zéro égale C E.
+
+@card ch-6 charge | Conditions initiales de la charge (condensateur initialement déchargé) ?
+A: À $t = 0$ : $u_C(0) = 0$ (continuité), donc $u_R(0) = E$ et $i(0) = \dfrac{E}{R}$ (maximal).
+TN: في t égale zéro: u C zéro، u R égale E، i égale E sur R.
+
+@card ch-7 charge | Conditions finales de la charge ($t \to \infty$) ?
+A: $u_C = E$, $u_R = 0$, $i = 0$, $q = Q_0 = CE$, $E_e = \frac12 CE^2$.
+TN: في الآخر u C égale E و le courant يوقف.
+
+@card ch-8 charge | Pourquoi la courbe de charge est-elle exponentielle (et non une droite) ?
+A: $\dfrac{du_C}{dt} = \dfrac{E - u_C}{\tau}$ : la vitesse de montée est proportionnelle à l'écart $E - u_C$. Plus $u_C$ approche $E$, plus $u_R$ et donc $i$ diminuent : les charges arrivent de moins en moins vite, la montée ralentit.
+TN: كل ما u C تقرّب لـ E، le courant يضعف، يعني la tension تطلع بشوية أكثر.
+
+@card ch-9 charge | Que vaut $u_C$ à $t = \tau$ pendant la charge ?
+A: $u_C(\tau) = E(1 - e^{-1}) \approx 0{,}63\,E$ : <b>63 %</b> de la valeur finale. (Et $i(\tau) \approx 0{,}37\,I_0$.)
+TN: في t égale tau، u C تساوي soixante-trois pour cent من E.
+
+@card ch-10 charge | Comment vérifier que $u_C = E(1 - e^{-t/\tau})$ est solution ?
+A: <ol><li>Dériver : $\dfrac{du_C}{dt} = \dfrac{E}{\tau}e^{-t/\tau}$.</li><li>Remplacer : $RC\cdot\dfrac{E}{RC}e^{-t/\tau} + E - E e^{-t/\tau} = E$ ✔ pour tout $t$.</li><li>Condition initiale : $u_C(0) = E(1-1) = 0$ ✔.</li></ol>
+TN: نحسبو la dérivée، نعوّضو في l'équation، ومن بعد نتثبتو من la condition initiale.
+
+@card de-1 dech | Établis l'équation différentielle de la décharge.
+A: K en 2 : $u_R + u_C = 0$, donc $$\cR{R}\cC{C}\,\frac{d\cU{u_C}}{dt} + \cU{u_C} = 0$$ Même équation que la charge, avec un second membre nul.
+TN: ماعادش générateur، المجموع zéro.
+
+@card de-2 dech | Donne $u_C(t)$ pendant la décharge.
+A: $$\cU{u_C(t)} = \cU{E}\,e^{-t/\cT{\tau}}$$ (condensateur initialement chargé sous $E$). $u_C$ décroît de $E$ vers 0.
+FIG: dechU
+TN: u C تبدا من E وتهبط لـ zéro.
+
+@card de-3 dech | Donne $i(t)$ pendant la décharge. Interprète son signe.
+A: $\cI{i} = C\,\dfrac{du_C}{dt} = -\dfrac{E}{R}\,e^{-t/\tau}$. $i < 0$ : le courant réel circule <b>en sens inverse</b> de l'orientation choisie, il <b>sort</b> de l'armature A : le condensateur se décharge.
+FIG: dechI
+TN: i négatif: le courant يخرج من A. هاذي علامة la décharge، موش غلطة.
+
+@card de-4 dech | Donne $u_R(t)$ pendant la décharge.
+A: $\cU{u_R} = R\,i = -E\,e^{-t/\tau}$. Vérification : $u_R + u_C = -Ee^{-t/\tau} + Ee^{-t/\tau} = 0$ ✔.
+TN: u R égale moins u C في la décharge.
+
+@card de-5 dech | Conditions initiales et finales de la décharge ?
+A: À $t = 0$ : $u_C = E$ (continuité), $u_R = -E$, $i = -\dfrac{E}{R}$. Quand $t\to\infty$ : $u_C = u_R = i = 0$.
+TN: في البداية u C égale E و i égale moins E sur R، وفي الآخر كل شي zéro.
+
+@card de-6 dech | Où passe l'énergie du condensateur pendant la décharge ?
+A: Toute l'énergie stockée $\frac12 CE^2$ est <b>dissipée par effet Joule</b> dans la résistance (ou convertie en lumière/chaleur dans une lampe).
+TN: الطاقة الكل تتحرق في la résistance par effet Joule.
+
+@card de-7 dech | Que vaut $u_C$ à $t = \tau$ pendant la décharge ?
+A: $u_C(\tau) = E\,e^{-1} \approx 0{,}37\,E$ : il ne reste que <b>37 %</b> de la tension initiale.
+TN: في t égale tau، ما يقعد كان trente-sept pour cent من E.
+
+@card de-8 dech | Au bout de combien de temps la tension de décharge est-elle divisée par 2 ?
+A: $E\,e^{-t/\tau} = \dfrac{E}{2} \Rightarrow e^{-t/\tau} = \dfrac12 \Rightarrow t_{1/2} = \tau\ln 2 \approx 0{,}69\,\tau$.
+TN: la tension تتقسم على زوز بعد tau ln deux.
+
+@card de-9 dech | Quand l'énergie stockée est-elle divisée par 2 pendant la décharge ?
+A: $E_e(t) = \frac12 C u_C^2 = \frac12 CE^2\,e^{-2t/\tau}$. $e^{-2t/\tau} = \frac12 \Rightarrow t = \dfrac{\tau}{2}\ln2 \approx 0{,}35\,\tau$. L'énergie diminue <b>deux fois plus vite</b> que la tension.
+TN: الطاقة تنقص أسرع بمرتين من la tension، خاطر فيها carré.
+
+@card eq-1 eqd | Qu'est-ce qu'une équation différentielle du premier ordre ?
+A: Une équation reliant une fonction (ex. $u_C(t)$) et sa <b>dérivée première</b>. Celle du RC est <b>linéaire à coefficients constants</b> : $\tau\,\dfrac{du}{dt} + u = $ constante. Sa solution est de la forme $u = A\,e^{-t/\tau} + B$.
+TN: معادلة تربط fonction بالـ dérivée الأولى متاعها.
+
+@card eq-2 eqd | Écris l'équation de charge sous forme canonique.
+A: En divisant $RC\,\dfrac{du_C}{dt} + u_C = E$ par $RC$ : $$\frac{du_C}{dt} + \frac{1}{\tau}\,u_C = \frac{E}{\tau},\qquad \tau = RC$$
+TN: نقسمو على R C باش يظهر tau.
+
+@card eq-3 eqd | Écris l'équation différentielle de la charge en fonction de $q$.
+A: Avec $u_C = q/C$ et $i = dq/dt$ : $$R\,\frac{d\cQ{q}}{dt} + \frac{\cQ{q}}{C} = E$$ Solution : $q = CE(1 - e^{-t/\tau})$.
+TN: نفس l'équation، أما بـ q.
+
+@card eq-4 eqd | Quelle équation différentielle vérifie $i(t)$ pendant la charge ?
+A: On dérive $RC\,\dfrac{du_C}{dt} + u_C = E$ : $RC\,\dfrac{d^2u_C}{dt^2} + \dfrac{du_C}{dt} = 0$. En multipliant par $C$ ($i = C\,du_C/dt$) : $$RC\,\frac{d\cI{i}}{dt} + \cI{i} = 0\ \Rightarrow\ i = I_0\,e^{-t/\tau}$$
+TN: نعملو la dérivée متاع l'équation، ونلقاو équation في i.
+
+@card eq-5 eqd | Comment résoudre $RC\,\frac{du}{dt} + u = E$ ?
+A: <ol><li>On pose $u = A\,e^{-\alpha t} + B$.</li><li>On remplace : $A e^{-\alpha t}(1 - RC\alpha) + B = E$ pour tout $t$.</li><li>Identification : $1 - RC\alpha = 0 \Rightarrow \alpha = \frac{1}{RC} = \frac1\tau$ et $B = E$.</li><li>Condition initiale $u(0) = 0 \Rightarrow A = -E$.</li></ol>
+TN: نفرضو solution، نعوّضو، نقارنو les coefficients، ومن بعد la condition initiale.
+
+@card eq-6 eqd | Rappels sur l'exponentielle utiles pour le RC ?
+A: $e^0 = 1$ ; $e^{-x}\to 0$ quand $x\to+\infty$ ; $(e^{at})' = a\,e^{at}$, donc $\big(e^{-t/\tau}\big)' = -\dfrac1\tau e^{-t/\tau}$ ; $e^{-1}\approx 0{,}37$ ; $1 - e^{-1}\approx 0{,}63$ ; $e^{-5}\approx 0{,}007$.
+FIG: expo
+TN: احفظ: e moins un تقريبا zéro virgule trente-sept.
+
+@card eq-7 eqd | Rappels sur le logarithme népérien utiles pour le RC ?
+A: $e^X = Y \Leftrightarrow X = \ln Y$ ; $\ln(ab) = \ln a + \ln b$ ; $\ln\dfrac1a = -\ln a$ ; $\ln(e^{x}) = x$ ; $\ln 2 \approx 0{,}69$ ; $\ln 10 \approx 2{,}3$.
+TN: ln هي العكس متاع l'exponentielle، نستعملوها باش نحسبو الوقت.
+
+@card eq-8 eqd | Interprète physiquement $\frac{du_C}{dt} = \frac{E - u_C}{\tau}$.
+A: La vitesse de variation de $u_C$ est proportionnelle à l'écart restant $E - u_C$. Grand écart → montée rapide ; petit écart → montée lente ; $u_C = E$ → dérivée nulle : régime permanent.
+TN: كل ما الفرق بين E و u C كبير، la tension تطلع أسرع.
+
+@card eq-9 eqd | Comment détermine-t-on les constantes d'une solution ?
+A: Les constantes liées au circuit ($\alpha = 1/\tau$, $B$) viennent de l'<b>identification</b> dans l'équation ; la constante $A$ vient de la <b>condition initiale</b>, obtenue par continuité de $u_C$ (ex. $u_C(0) = 0$ en charge, $u_C(0) = E$ en décharge).
+TN: alpha و B من l'équation، و A من la condition initiale.
+
+@card ta-1 tau | Définis la constante de temps d'un dipôle RC.
+A: $$\cT{\tau} = \cR{R}\,\cC{C}$$ en secondes ($R$ en Ω, $C$ en F). Elle caractérise la rapidité de la charge et de la décharge.
+TN: tau égale R fois C، بالثواني.
+EX: $R = 10$ kΩ, $C = 100\ \mu$F : $\tau = 10^4\times10^{-4} = 1$ s.
+
+@card ta-2 tau | Montre par analyse dimensionnelle que $RC$ est un temps.
+A: $[R] = \dfrac{[U]}{[I]}$ et $[C] = \dfrac{[Q]}{[U]} = \dfrac{[I][T]}{[U]}$ (car $q = I\,t$). Donc $[RC] = \dfrac{[U]}{[I]}\cdot\dfrac{[I][T]}{[U]} = [T]$.
+TN: كي نضربو الوحدات، كل شي يتنحّى ويقعد الوقت.
+
+@card ta-3 tau | Quelle est la signification physique de $\tau$ ?
+A: C'est l'échelle de temps du phénomène : à $t = \tau$, la charge atteint 63 % (ou la décharge laisse 37 %). Plus $\tau$ est petit, plus le condensateur se charge et se décharge <b>vite</b>.
+TN: tau صغيرة يعني la charge سريعة.
+
+@card ta-4 tau | Quel pourcentage de la charge est atteint après τ, 2τ, 3τ, 4τ, 5τ ?
+A: $u_C/E = 1 - e^{-n}$ : <b>63 %</b> (τ), <b>86 %</b> (2τ), <b>95 %</b> (3τ), <b>98 %</b> (4τ), <b>99,3 %</b> (5τ). On considère la charge terminée après $5\tau$.
+TN: بعد cinq tau، la charge تقريبا كملت.
+
+@card ta-5 tau | Quelle est l'influence de R et de C sur la charge ?
+A: Augmenter $R$ (courant plus faible) ou $C$ (plus de charges à stocker) <b>augmente τ</b> : la charge est plus lente. Mais la valeur finale $u_C = E$ ne dépend <b>ni de R ni de C</b>.
+FIG: twoTau
+TN: R ولا C أكبر يعني tau أكبر، أما u C توصل ديما لـ E.
+
+@card ta-6 tau | Méthode des 63 % / 37 % pour déterminer τ ?
+A: Sur une courbe <b>croissante</b> ($u_C$ en charge) : lire l'abscisse du point d'ordonnée $0{,}63\times$ valeur finale. Sur une courbe <b>décroissante</b> ($u_C$ en décharge, $i$, $u_R$) : lire l'abscisse du point d'ordonnée $0{,}37\times$ valeur initiale.
+TN: تقرا الوقت اللي فيه الـ courbe توصل soixante-trois ولا trente-sept pour cent.
+
+@card ta-7 tau | Méthode de la tangente à l'origine pour déterminer τ ?
+A: Charge : la tangente à l'origine de $u_C(t)$ coupe l'asymptote $u = E$ en $t = \tau$ (sa pente vaut $E/\tau$). Décharge (ou $i$, $u_R$) : la tangente à l'origine coupe l'axe des temps en $t = \tau$.
+FIG: tangent
+TN: la tangente à l'origine تقصّ l'asymptote في t égale tau.
+
+@card ta-8 tau | Méthode de linéarisation pour déterminer τ ?
+A: Charge : $\ln(E - u_C) = \ln E - \dfrac{t}{\tau}$. Décharge : $\ln u_C = \ln E - \dfrac{t}{\tau}$. On trace une <b>droite</b> de pente $-\dfrac1\tau$ : $$\tau = -\frac{1}{\text{pente}}$$
+FIG: lin
+TN: نرسمو ln، نلقاو droite، و tau égale moins un sur la pente.
+
+@card ta-9 tau | Quelle condition sur la période d'un GBF pour observer une charge complète ?
+A: Le condensateur se charge pendant une demi-période : il faut $\dfrac{T}{2} \geq 5\,\tau$, soit $T \geq 10\,RC$ (fréquence $f \leq \dfrac{1}{10RC}$).
+TN: la demi-période لازمها أكبر من cinq tau.
+
+@card ta-10 tau | Combien de temps faut-il pour atteindre 99 % de E pendant la charge ?
+A: $1 - e^{-t/\tau} = 0{,}99 \Rightarrow e^{-t/\tau} = 0{,}01 \Rightarrow t = \tau\ln 100 \approx 4{,}6\,\tau$ (d'où la règle pratique « $5\tau$ »).
+TN: تقريبا quatre virgule six tau، هاذا علاش نقولو cinq tau.
+
+@card co-1 courbes | Décris la courbe $u_C(t)$ lors de la charge.
+A: Elle part de 0, croît rapidement puis de plus en plus lentement, et tend vers l'<b>asymptote horizontale</b> $u = E$. Points clés : $0{,}63E$ à $t=\tau$ ; tangente à l'origine qui coupe $u=E$ en $\tau$ ; $\approx E$ après $5\tau$.
+FIG: chargeU
+TN: تطلع بالزربة في الأول ومن بعد بشوية، وتقرّب لـ E.
+
+@card co-2 courbes | Décris la courbe $i(t)$ (ou $u_R(t)$) lors de la charge.
+A: Elle <b>saute</b> à $I_0 = E/R$ à $t=0$ puis décroît exponentiellement vers 0 : $0{,}37\,I_0$ à $\tau$, tangente à l'origine qui coupe l'axe des temps en $\tau$.
+FIG: chargeI
+TN: i تبدا من E sur R وتهبط لـ zéro.
+
+@card co-3 courbes | Décris la courbe $u_C(t)$ lors de la décharge.
+A: Elle part de $E$ et décroît vers 0 : $0{,}37E$ à $\tau$, tangente à l'origine qui coupe l'axe des temps en $\tau$, quasiment nulle après $5\tau$.
+FIG: dechU
+TN: تبدا من E وتهبط لـ zéro.
+
+@card co-4 courbes | Décris la courbe $i(t)$ lors de la décharge.
+A: $i$ est <b>négative</b> : elle saute à $-E/R$ à $t = 0$ puis remonte vers 0. Sa valeur absolue décroît exponentiellement.
+FIG: dechI
+TN: i négative، تبدا من moins E sur R وتطلع لـ zéro.
+
+@card co-5 courbes | Sur un oscillogramme, comment distinguer $u_C$ de $u_R$ ?
+A: $u_C$ est <b>continue</b> (jamais de saut) : créneaux aux coins arrondis. $u_R$ (image de $i$) présente des <b>sauts brusques</b> à chaque basculement : pics positifs (charge) et négatifs (décharge).
+FIG: osc
+TN: الـ courbe اللي ما تقفزش هي u C. اللي فيها قفزات هي u R.
+
+@card co-6 courbes | Pourquoi visualise-t-on $u_R$ pour observer le courant ?
+A: Un oscilloscope ne mesure que des tensions. Comme $u_R = R\,i$, la courbe $u_R(t)$ a <b>exactement la même forme</b> que $i(t)$ : $i = u_R / R$.
+TN: l'oscilloscope يقيس كان tensions، و u R عندها نفس الشكل متاع i.
+
+@card co-7 courbes | Comment brancher l'oscilloscope pour voir $u_C$ et $u_R$ simultanément ?
+A: Les voies ont une <b>masse commune</b> : on la place au point commun entre R et C. Une voie affiche $u_R$, l'autre affiche $-u_C$ : on appuie sur la touche <b>INV</b> pour obtenir $u_C$.
+TN: la masse بين R و C، ونضغطو على INV باش نشوفو u C.
+
+@card co-8 courbes | Que représente le graphe $\ln(E - u_C) = f(t)$ en charge ?
+A: Une <b>droite décroissante</b> : ordonnée à l'origine $\ln E$, pente $-\dfrac1\tau$. On en déduit $E = e^{b}$ et $\tau = -\dfrac1a$.
+FIG: lin
+TN: droite: l'ordonnée à l'origine ln E، و la pente moins un sur tau.
+
+@card co-9 courbes | Que représente le graphe $q = f(u_C)$ ?
+A: Une <b>droite passant par l'origine</b> (relation $q = C\,u_C$) dont la <b>pente est la capacité</b> $C$. Plus la droite est raide, plus $C$ est grand.
+TN: droite من l'origine، الـ pente هي la capacité.
+
+@card co-10 courbes | Pourquoi l'aire sous la courbe $u_C(q)$ donne-t-elle l'énergie ?
+A: $u_C = q/C$ est une droite ; l'énergie reçue est $\int u_C\,dq$ = aire du triangle $= \frac12\,Q\,U = \frac12 C U^2$.
+TN: الطاقة هي مساحة المثلث تحت الـ droite u C en fonction de q.
+
+@card ex-1 exo | Un condensateur de 470 µF est chargé sous 12 V. Calcule Q et E_e.
+A: $Q = CU = 4{,}7\times10^{-4}\times12 = 5{,}64\times10^{-3}$ C. $E_e = \frac12 CU^2 = \frac12\times4{,}7\times10^{-4}\times144 \approx 3{,}38\times10^{-2}$ J $= 33{,}8$ mJ.
+TN: ردّ بالك: حوّل µF لـ F، وما تنساش المربّع.
+
+@card ex-2 exo | On charge à $I = 20$ µA constant ; $u_C = 4$ V à $t = 10$ s. Calcule C.
+A: $q = It = 2\times10^{-5}\times10 = 2\times10^{-4}$ C ; $C = \dfrac{q}{u_C} = \dfrac{2\times10^{-4}}{4} = 5\times10^{-5}$ F $= 50\ \mu$F.
+TN: q égale I t صحيحة كان بـ courant constant.
+
+@card ex-3 exo | $E = 6$ V, $R = 10$ kΩ, $C = 100$ µF (charge). Calcule τ, $I_0$, $u_C(2\,\mathrm{s})$.
+A: $\tau = RC = 1$ s ; $I_0 = E/R = 0{,}6$ mA ; $u_C(2) = 6(1 - e^{-2}) \approx 6\times0{,}865 \approx 5{,}19$ V (86 % de E, cohérent avec $t = 2\tau$).
+TN: حوّل kΩ لـ Ω و µF لـ F قبل ما تحسب.
+
+@card ex-4 exo | Même circuit (τ = 1 s, E = 6 V) : à quel instant $u_C = 5$ V ?
+A: $5 = 6(1 - e^{-t/\tau}) \Rightarrow e^{-t/\tau} = \dfrac16 \Rightarrow t = \tau\ln 6 \approx 1{,}79$ s.
+TN: نعزلو l'exponentielle، ومن بعد ln.
+
+@card ex-5 exo | Courbe de charge : asymptote 10 V, tangente à l'origine coupant l'asymptote à 2 ms, R = 2 kΩ. Trouve E, τ, C, I_0.
+A: $E = 10$ V ; $\tau = 2$ ms ; $C = \dfrac{\tau}{R} = \dfrac{2\times10^{-3}}{2\times10^{3}} = 1\ \mu$F ; $I_0 = \dfrac{E}{R} = 5$ mA.
+FIG: tangent
+TN: E من l'asymptote، و tau من la tangente.
+
+@card ex-6 exo | Décharge : E = 12 V, R = 1 kΩ, $u_C = 4{,}4$ V à $t = 2{,}2$ ms. Trouve τ et C.
+A: $\dfrac{u_C}{E} = \dfrac{4{,}4}{12} \approx 0{,}37 = e^{-1}$ donc $t = \tau = 2{,}2$ ms. $C = \dfrac{\tau}{R} = 2{,}2\ \mu$F.
+TN: zéro virgule trente-sept يعني e moins un، يعني t égale tau.
+
+@card ex-7 exo | En charge, $\ln(E - u_C) = f(t)$ est une droite passant par (0 ; 2,3) et (4 ms ; 0,3). C = 0,5 µF. Trouve E, τ, R.
+A: $\ln E = 2{,}3 \Rightarrow E \approx 10$ V. Pente $= \dfrac{0{,}3 - 2{,}3}{4\times10^{-3}} = -500\ \mathrm{s^{-1}} \Rightarrow \tau = 2$ ms. $R = \dfrac{\tau}{C} = 4$ kΩ.
+FIG: lin
+TN: l'ordonnée à l'origine هي ln E موش E.
+
+@card ex-8 exo | Un défibrillateur utilise C = 100 µF chargé sous 2000 V. Quelle énergie stocke-t-il ?
+A: $E_e = \frac12 CU^2 = \frac12\times10^{-4}\times(2000)^2 = \frac12\times10^{-4}\times4\times10^{6} = 200$ J.
+TN: deux cents joules تتعطى للقلب في شوية millisecondes.
+
+@card ex-9 exo | En charge, $i$ passe de 6 mA à 2,2 mA en 1 ms. Trouve τ (méthode du rapport).
+A: $\dfrac{i(t_1)}{i(t_2)} = e^{(t_2 - t_1)/\tau} \Rightarrow \dfrac{6}{2{,}2} \approx 2{,}73 = e^{10^{-3}/\tau} \Rightarrow \tau = \dfrac{10^{-3}}{\ln 2{,}73} \approx 1$ ms.
+TN: بالـ rapport، I zéro يتنحّى وما يلزمكش تعرفو.
+
+@card ex-10 exo | Quelle tension faut-il pour stocker 4 fois plus d'énergie qu'avec 12 V ?
+A: $E_e \propto U^2$ : $E_e\times4 \Rightarrow U\times\sqrt4 = U\times2$, soit $U' = 24$ V (et non 48 V !).
+TN: الطاقة × 4 يعني la tension × 2 برك.
+
+@card bac-1 examen | « Établir l'équation différentielle vérifiée par $u_C$ » : quelle méthode ?
+A: <ol><li>Schéma orienté (i vers A, convention récepteur).</li><li>Loi des mailles.</li><li>Remplacer $u_R = Ri$ puis $i = C\,du_C/dt$.</li><li>Écrire sous la forme demandée (souvent canonique).</li></ol>
+TN: loi des mailles، نعوّضو، ونرتبو l'équation.
+
+@card bac-2 examen | « Vérifier que … est solution » : comment rédiger ?
+A: Calculer la dérivée de la fonction proposée, la remplacer dans l'équation différentielle, montrer que l'égalité est vraie <b>pour tout t</b>, puis vérifier la <b>condition initiale</b>. Conclure en identifiant τ (et E).
+TN: dérivée، تعويض، تثبّت لكل t، و la condition initiale.
+
+@card bac-3 examen | « Identifier les courbes » sur un oscillogramme : quel critère ?
+A: $u_C$ est continue (pas de saut) ; la courbe qui présente des discontinuités est $u_R$ (donc l'image de $i$). En charge, $u_C$ croît et $u_R$ décroît ; en décharge, $u_R$ est négative.
+TN: u C ما تقفزش. اللي تقفز هي u R.
+
+@card bac-4 examen | « Déterminer graphiquement τ » : que faut-il écrire ?
+A: Nommer la méthode (tangente à l'origine, 63 %/37 %, ou linéarisation), montrer la construction sur le graphe, lire la valeur <b>avec son unité</b> (attention aux ms). Idéalement, confirmer par une deuxième méthode ou par $\tau = RC$.
+TN: قول أما طريقة استعملت، وما تنساش الوحدة.
+
+@card bac-5 examen | « Établir l'expression de $i(t)$ » à partir de $u_C(t)$ ?
+A: Utiliser $i = C\,\dfrac{du_C}{dt}$. Charge : $i = \dfrac{E}{R}e^{-t/\tau}$. Décharge : $i = -\dfrac{E}{R}e^{-t/\tau}$. Puis éventuellement $u_R = R\,i$.
+TN: i égale C fois la dérivée متاع u C.
+
+@card bac-6 examen | Piège : les unités. Quelles conversions vérifier ?
+A: µF → $10^{-6}$ F ; nF → $10^{-9}$ F ; kΩ → $10^{3}$ Ω ; MΩ → $10^{6}$ Ω ; ms → $10^{-3}$ s ; mA → $10^{-3}$ A. Toujours vérifier l'ordre de grandeur du résultat.
+TN: أكثر غلطة في الباك: الوحدات اللي ما تحوّلتش.
+
+@card bac-7 examen | Piège : « l'intensité est négative, j'ai dû me tromper » ?
+A: Non ! En décharge, $i = -\dfrac{E}{R}e^{-t/\tau} < 0$ : le courant réel circule en sens inverse de l'orientation (il sort de A). C'est une <b>information physique</b>, pas une erreur.
+TN: i négatif في la décharge صحيح، موش غلطة.
+
+@card bac-8 examen | Piège : que vaut $u_C$ à $t = \tau$ ? (erreur fréquente)
+A: Pas $E$ ! En charge : $0{,}63\,E$. En décharge : $0{,}37\,E$. La valeur finale n'est atteinte (à 1 % près) qu'après environ $5\tau$.
+TN: في tau موش E، هي soixante-trois pour cent برك.
+
+@card bac-9 examen | Piège : $E$, $E_e$, $e$ — ne pas confondre !
+A: $E$ : tension du générateur (V). $E_e$ : énergie stockée (J). $e$ : épaisseur de l'isolant (m) ou base de l'exponentielle ($e \approx 2{,}718$). Lire l'énoncé attentivement.
+TN: E tension، E e طاقة، و e ينجم يكون épaisseur ولا exponentielle.
+
+@card bac-10 examen | « Quelle est l'influence de R sur la durée et sur la valeur finale de la charge ? »
+A: Si $R$ augmente, $\tau = RC$ augmente : la charge est <b>plus lente</b> (et $I_0 = E/R$ plus faible). La valeur finale $u_C = E$ et l'énergie finale $\frac12 CE^2$ sont <b>inchangées</b>.
+TN: R أكبر يعني أبطأ، أما القيمة النهائية ما تتبدّلش.
+
+@card bac-11 examen | « Exprimer l'instant $t_1$ où $u_C = U_1$ » (charge et décharge) ?
+A: Charge : $t_1 = -\tau\ln\left(1 - \dfrac{U_1}{E}\right)$. Décharge : $t_1 = \tau\ln\dfrac{E}{U_1}$. Méthode : isoler l'exponentielle puis appliquer $\ln$.
+TN: نعزلو l'exponentielle ومن بعد ln. ردّ بالك من le signe.
+
+@quiz cond cond-2 | Pendant la charge, les électrons :
+- traversent l'isolant de A vers B
++ font le tour par le circuit extérieur de A vers B
+- restent immobiles
+- traversent l'isolant de B vers A
+W: L'isolant ne laisse passer aucune charge : les électrons quittent A et arrivent sur B par les fils et le générateur.
+
+@quiz cond cond-7 | La capacité d'un condensateur plan augmente si :
+- on éloigne les armatures
+- on diminue la surface des armatures
++ on rapproche les armatures
+- on augmente la tension
+W: $C = \varepsilon S/e$ : diminuer $e$ augmente $C$. La tension n'a aucune influence sur $C$.
+
+@quiz cond cond-9 | Un condensateur chargé puis débranché (idéal) :
++ conserve sa charge et sa tension
+- se décharge instantanément
+- voit sa capacité diminuer
+- voit sa tension doubler
+W: Isolé, aucune charge ne peut circuler : il conserve $q$ et donc $u_C = q/C$.
+
+@quiz grand gr-4 | La relation fondamentale du condensateur est :
+- $q = u_C / C$
++ $q = C\,u_C$
+- $q = C / u_C$
+- $q = \frac12 C u_C^2$
+W: La charge est proportionnelle à la tension ; le coefficient est la capacité.
+
+@quiz grand gr-6 | $470\ \mu$F vaut :
+- $4{,}7\times10^{-6}$ F
+- $4{,}7\times10^{-3}$ F
++ $4{,}7\times10^{-4}$ F
+- $4{,}7\times10^{-5}$ F
+W: $470\times10^{-6} = 4{,}7\times10^{2}\times10^{-6} = 4{,}7\times10^{-4}$ F.
+
+@quiz grand gr-2 | L'intensité du courant arrivant sur l'armature A vaut :
+- $i = C\,u_C$
++ $i = \dfrac{dq}{dt}$
+- $i = \dfrac{q}{t}$ toujours
+- $i = \dfrac{du_C}{dt}$
+W: $i = dq/dt = C\,du_C/dt$. $q/t$ n'est valable que si $i$ est constant.
+
+@quiz grand gr-8 | L'énergie stockée dans un condensateur de 100 µF sous 12 V vaut :
+- 1,2 mJ
++ 7,2 mJ
+- 14,4 mJ
+- 0,6 mJ
+W: $E_e = \frac12\times10^{-4}\times12^2 = 7{,}2\times10^{-3}$ J.
+
+@quiz grand gr-10 | Si on triple la tension aux bornes d'un condensateur, son énergie est multipliée par :
+- 3
+- 6
++ 9
+- $\sqrt3$
+W: $E_e \propto u_C^2$ : $3^2 = 9$.
+
+@quiz grand gr-3 | $i < 0$ pour un condensateur signifie que :
+- le condensateur se charge
++ le condensateur se décharge
+- la capacité est négative
+- le calcul est faux
+W: $i = dq/dt < 0$ : la charge diminue.
+
+@quiz rc rc-6 | Lors d'un basculement de K, quelle grandeur ne peut pas subir de discontinuité ?
+- $i$
+- $u_R$
++ $u_C$
+- aucune
+W: $u_C$ est continue car l'énergie $\frac12 Cu_C^2$ ne peut pas varier instantanément.
+
+@quiz rc rc-7 | En régime permanent continu, un condensateur chargé se comporte comme :
+- un fil
++ un interrupteur ouvert
+- une résistance nulle
+- un générateur de courant
+W: $u_C$ constante ⇒ $i = C\,du_C/dt = 0$.
+
+@quiz rc rc-9 | Lors de la charge sous E, l'énergie dissipée dans R vaut :
+- $CE^2$
++ $\frac12 CE^2$, quelle que soit R
+- 0
+- $\frac12 CE^2$ seulement si R est petite
+W: Le générateur fournit $CE^2$, le condensateur en stocke $\frac12 CE^2$ : la moitié est dissipée, indépendamment de R.
+
+@quiz rc rc-2 | Augmenter R dans un dipôle RC en charge :
+- augmente la tension finale
++ ralentit la charge sans changer la tension finale
+- accélère la charge
+- diminue la capacité
+W: $\tau = RC$ augmente ; $u_C$ tend toujours vers $E$.
+
+@quiz charge ch-2 | L'expression de $u_C(t)$ pendant la charge est :
+- $E\,e^{-t/\tau}$
++ $E\,(1 - e^{-t/\tau})$
+- $E\,(1 + e^{-t/\tau})$
+- $\frac{E}{R}\,e^{-t/\tau}$
+W: Elle vérifie $u_C(0) = 0$ et $u_C \to E$.
+
+@quiz charge ch-6 | À $t = 0$ (début de charge, condensateur déchargé), l'intensité vaut :
+- 0
++ $E/R$
+- $-E/R$
+- $E/(RC)$
+W: $u_C(0)=0$ ⇒ $u_R(0)=E$ ⇒ $i(0)=E/R$.
+
+@quiz charge ch-9 | À $t = \tau$ pendant la charge, $u_C$ vaut environ :
+- $E$
+- $0{,}37\,E$
++ $0{,}63\,E$
+- $0{,}5\,E$
+W: $1 - e^{-1} \approx 0{,}63$.
+
+@quiz charge ch-3 | Pendant la charge, $i(t) =$
++ $\dfrac{E}{R}\,e^{-t/\tau}$
+- $\dfrac{E}{R}\,(1 - e^{-t/\tau})$
+- $-\dfrac{E}{R}\,e^{-t/\tau}$
+- $E\,C\,e^{-t/\tau}$
+W: $i = C\,du_C/dt = C\cdot\frac{E}{\tau}e^{-t/\tau} = \frac{E}{R}e^{-t/\tau}$.
+
+@quiz charge ch-1 | L'équation différentielle de la charge s'écrit :
+- $RC\,\dfrac{du_C}{dt} - u_C = E$
++ $RC\,\dfrac{du_C}{dt} + u_C = E$
+- $\dfrac{du_C}{dt} + RC\,u_C = E$
+- $RC\,\dfrac{du_C}{dt} + u_C = 0$
+W: $u_R + u_C = E$ avec $u_R = RC\,du_C/dt$. La dernière est celle de la décharge.
+
+@quiz dech de-2 | Pendant la décharge, $u_C(t) =$
++ $E\,e^{-t/\tau}$
+- $E\,(1 - e^{-t/\tau})$
+- $-E\,e^{-t/\tau}$
+- $E\,e^{t/\tau}$
+W: Solution de $RC\,du_C/dt + u_C = 0$ avec $u_C(0) = E$.
+
+@quiz dech de-3 | Pendant la décharge, l'intensité est :
+- positive et croissante
++ négative, et sa valeur absolue décroît
+- nulle
+- positive et décroissante
+W: $i = -\frac{E}{R}e^{-t/\tau}$ : négative, elle remonte vers 0.
+
+@quiz dech de-8 | La tension de décharge est divisée par 2 au bout de :
+- $\tau$
+- $2\tau$
++ $\tau\ln2 \approx 0{,}69\,\tau$
+- $\tau/2$
+W: $e^{-t/\tau} = 1/2 ⇒ t = \tau\ln2$.
+
+@quiz dech de-9 | Pendant la décharge, l'énergie est divisée par 2 au bout de :
++ $\frac{\tau}{2}\ln 2$
+- $\tau\ln 2$
+- $2\tau\ln 2$
+- $\tau$
+W: $E_e \propto e^{-2t/\tau}$ ⇒ $t = \frac{\tau}{2}\ln2$ : deux fois plus tôt que pour la tension.
+
+@quiz dech de-5 | Au début de la décharge (condensateur chargé sous E), $u_R$ vaut :
+- $E$
+- 0
++ $-E$
+- $E/2$
+W: $u_R + u_C = 0$ avec $u_C(0) = E$.
+
+@quiz eqd eq-5 | Pour résoudre $RC\,u' + u = E$, on pose $u = Ae^{-\alpha t} + B$. On trouve :
++ $\alpha = 1/(RC)$ et $B = E$
+- $\alpha = RC$ et $B = E$
+- $\alpha = 1/(RC)$ et $B = 0$
+- $\alpha = -RC$ et $B = -E$
+W: Le coefficient de l'exponentielle doit s'annuler : $1 - RC\alpha = 0$ ; il reste $B = E$.
+
+@quiz eqd eq-6 | La dérivée de $e^{-t/\tau}$ est :
+- $e^{-t/\tau}$
+- $\tau\,e^{-t/\tau}$
++ $-\dfrac{1}{\tau}\,e^{-t/\tau}$
+- $-t\,e^{-t/\tau}$
+W: $(e^{at})' = a\,e^{at}$ avec $a = -1/\tau$.
+
+@quiz eqd eq-4 | Pendant la charge, $i(t)$ vérifie :
+- $RC\,\dfrac{di}{dt} + i = E$
++ $RC\,\dfrac{di}{dt} + i = 0$
+- $RC\,\dfrac{di}{dt} - i = 0$
+- $\dfrac{di}{dt} = E/R$
+W: On dérive l'équation en $u_C$ puis on multiplie par $C$ : le second membre constant disparaît.
+
+@quiz eqd eq-3 | L'équation de charge en fonction de $q$ est :
++ $R\,\dfrac{dq}{dt} + \dfrac{q}{C} = E$
+- $R\,q + C\,\dfrac{dq}{dt} = E$
+- $\dfrac{dq}{dt} + RC\,q = E$
+- $R\,\dfrac{dq}{dt} + C\,q = E$
+W: $u_R = R\,dq/dt$ et $u_C = q/C$.
+
+@quiz tau ta-1 | Avec R = 10 kΩ et C = 100 µF, τ vaut :
+- 0,1 s
++ 1 s
+- 10 s
+- 1 ms
+W: $\tau = 10^4\times10^{-4} = 1$ s.
+
+@quiz tau ta-4 | La charge est considérée comme terminée au bout de :
+- $\tau$
+- $2\tau$
++ $5\tau$
+- $10\tau$
+W: À $5\tau$, $u_C \approx 99{,}3\,\%$ de $E$.
+
+@quiz tau ta-7 | En charge, la tangente à l'origine de $u_C(t)$ coupe l'asymptote $u = E$ à :
+- $t = 0$
++ $t = \tau$
+- $t = 5\tau$
+- $t = \tau\ln2$
+W: Sa pente vaut $E/\tau$ : elle atteint $E$ en $t = \tau$.
+
+@quiz tau ta-8 | Par linéarisation, la pente de $\ln u_C = f(t)$ (décharge) vaut :
+- $\tau$
+- $-\tau$
++ $-1/\tau$
+- $\ln E$
+W: $\ln u_C = \ln E - t/\tau$ ; l'ordonnée à l'origine est $\ln E$.
+
+@quiz tau ta-9 | Pour observer une charge complète avec un GBF créneaux, il faut :
++ $T/2 \geq 5\tau$
+- $T \leq \tau$
+- $T/2 = \tau$
+- $T \geq \tau/5$
+W: Le condensateur se charge pendant une demi-période, qui doit durer au moins $5\tau$.
+
+@quiz tau ta-2 | L'unité de $RC$ est :
+- l'ohm
+- le farad
++ la seconde
+- le coulomb
+W: $[RC] = \frac{U}{I}\cdot\frac{I\,T}{U} = T$.
+
+@quiz courbes co-5 | Sur un oscillogramme, la courbe qui présente des sauts brusques est :
+- $u_C$
++ $u_R$ (image de $i$)
+- $q$
+- aucune
+W: $u_C$ et $q = Cu_C$ sont continues ; $i$ et $u_R$ peuvent sauter.
+
+@quiz courbes co-6 | Pour visualiser l'allure de $i$ à l'oscilloscope, on observe :
+- $u_C$
++ $u_R$
+- $E$
+- $q$
+W: $u_R = R\,i$ : même forme que $i$.
+
+@quiz courbes co-9 | Le graphe $q = f(u_C)$ est une droite de pente :
+- $1/C$
++ $C$
+- $RC$
+- $E$
+W: $q = C\,u_C$.
+
+@quiz courbes co-8 | Sur $\ln(E - u_C) = f(t)$, l'ordonnée à l'origine vaut 2,3. Alors :
+- $E = 2{,}3$ V
++ $E = e^{2{,}3} \approx 10$ V
+- $\tau = 2{,}3$ s
+- $E = \ln 2{,}3$
+W: L'ordonnée à l'origine est $\ln E$, donc $E = e^{2,3}$.
+
+@quiz exo ex-4 | τ = 1 s, E = 6 V (charge). $u_C = 5$ V à :
+- $t = 5/6$ s
+- $t = \ln(5/6)$ s
++ $t = \ln 6 \approx 1{,}79$ s
+- $t = 5$ s
+W: $e^{-t/\tau} = 1 - 5/6 = 1/6$ ⇒ $t = \tau\ln6$.
+
+@quiz exo ex-5 | τ lu = 2 ms et R = 2 kΩ. La capacité vaut :
+- 4 µF
++ 1 µF
+- 1 mF
+- 1 nF
+W: $C = \tau/R = 2\times10^{-3}/2\times10^{3} = 10^{-6}$ F.
+
+@quiz exo ex-6 | Décharge sous E = 12 V : $u_C = 4{,}4$ V à $t = 2{,}2$ ms. Donc :
++ $\tau \approx 2{,}2$ ms
+- $\tau \approx 4{,}4$ ms
+- $\tau \approx 1{,}1$ ms
+- $\tau \approx 6{,}6$ ms
+W: $4{,}4/12 \approx 0{,}37 = e^{-1}$ ⇒ $t = \tau$.
+
+@quiz exo ex-8 | C = 100 µF sous 2000 V stocke :
+- 0,2 J
+- 20 J
++ 200 J
+- 2000 J
+W: $\frac12\times10^{-4}\times4\times10^6 = 200$ J.
+
+@quiz exo ex-2 | À courant constant I = 20 µA, $u_C$ = 4 V après 10 s. C =
+- 5 µF
++ 50 µF
+- 500 µF
+- 0,5 µF
+W: $C = It/u_C = 2\times10^{-4}/4 = 5\times10^{-5}$ F.
+
+@quiz examen bac-8 | Erreur fréquente : à $t = \tau$ en charge, on a :
+- $u_C = E$
++ $u_C \approx 0{,}63\,E$
+- $u_C = 0$
+- $u_C = E/2$
+W: La valeur finale n'est atteinte qu'après environ $5\tau$.
+
+@quiz examen bac-10 | Si R double, la tension finale du condensateur en charge :
++ reste égale à E
+- double
+- est divisée par 2
+- devient nulle
+W: Seul $\tau$ change ; la valeur finale est toujours $E$.
+
+@quiz examen bac-11 | En décharge, l'instant où $u_C = U_1$ est :
+- $t = -\tau\ln(1 - U_1/E)$
++ $t = \tau\ln(E/U_1)$
+- $t = \tau\,U_1/E$
+- $t = \tau\ln(U_1/E)$
+W: $U_1 = E e^{-t/\tau}$ ⇒ $t = \tau\ln(E/U_1)$ (positif car $U_1 < E$).
+
+@quiz examen bac-7 | En décharge, on trouve $i(0) = -12$ mA. C'est :
+- une erreur de signe
++ normal : le courant sort de l'armature A
+- impossible
+- dû à une capacité négative
+W: Le signe − indique que le courant réel est opposé à l'orientation : c'est la signature d'une décharge.
+</script>
+
+<script>
+(function(){
+'use strict';
+/* ------------------------------------------------------------ catégories */
+var CATS = [
+  {id:'cond', name:'Les condensateurs', col:'var(--c)'},
+  {id:'grand', name:'Les grandeurs électriques', col:'var(--u)'},
+  {id:'rc', name:'Le dipôle RC', col:'var(--r)'},
+  {id:'charge', name:'La charge du condensateur', col:'var(--q)'},
+  {id:'dech', name:'La décharge du condensateur', col:'var(--qn)'},
+  {id:'eqd', name:'Les équations différentielles', col:'var(--accent)'},
+  {id:'tau', name:'La constante de temps τ', col:'var(--t)'},
+  {id:'courbes', name:'Les courbes et graphiques', col:'var(--i)'},
+  {id:'exo', name:'Exercices et applications', col:'var(--e)'},
+  {id:'examen', name:"Questions d'examen", col:'var(--hard)'}
+];
+var CATMAP = {}; CATS.forEach(function(c){CATMAP[c.id]=c});
+
+/* ------------------------------------------------------------ parsing des données */
+function parse(txt){
+  var cards=[], quiz=[], cur=null, field=null;
+  txt.split(/\r?\n/).forEach(function(line){
+    var m;
+    if((m=line.match(/^@card\s+(\S+)\s+(\S+)\s*\|\s*(.*)$/))){cur={id:m[1],cat:m[2],q:m[3],a:'',tn:'',ex:'',fig:''};cards.push(cur);field=null;return}
+    if((m=line.match(/^@quiz\s+(\S+)\s+(\S+)\s*\|\s*(.*)$/))){cur={cat:m[1],card:m[2],q:m[3],opts:[],ans:-1,why:''};quiz.push(cur);field=null;return}
+    if(!cur) return;
+    if(cur.opts){
+      if((m=line.match(/^([+-])\s+(.*)$/))){if(m[1]==='+')cur.ans=cur.opts.length;cur.opts.push(m[2]);field=null;return}
+      if((m=line.match(/^W:\s*(.*)$/))){cur.why=m[1];field='why';return}
+      if(field&&line.trim()){cur[field]+=' '+line;}
+      return;
+    }
+    if((m=line.match(/^(A|TN|EX|FIG):\s*(.*)$/))){field={A:'a',TN:'tn',EX:'ex',FIG:'fig'}[m[1]];cur[field]=m[2];return}
+    if(field&&line.trim()) cur[field]+='\n'+line;
+  });
+  return {cards:cards,quiz:quiz};
+}
+var DATA = parse(document.getElementById('data').textContent);
+var CARDS = DATA.cards, QUIZ = DATA.quiz;
+var BYID = {}; CARDS.forEach(function(c){BYID[c.id]=c});
+
+/* ------------------------------------------------------------ état persistant */
+var KEY='rc-flash-v1';
+var S = {ratings:{}, seen:{}, wrong:{}, quiz:{best:0,runs:0,last:null}, pos:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||'null'); if(saved){for(var k in S){if(saved[k]!==undefined)S[k]=saved[k]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ------------------------------------------------------------ utilitaires */
+function $(s,r){return (r||document).querySelector(s)}
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='class')e.className=attrs[k];else e.setAttribute(k,attrs[k])}if(html!==undefined)e.innerHTML=html;return e}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on')},1800)}
+function typeset(node){
+  if(window.MathJax&&MathJax.typesetPromise&&window.__mjReady){
+    try{MathJax.typesetClear&&MathJax.typesetClear([node])}catch(e){}
+    return MathJax.typesetPromise([node]).catch(function(){});
+  }
+  (window.__pendingTS=window.__pendingTS||[]).push(node);
+}
+window.__onMJ=function(){var p=window.__pendingTS||[];window.__pendingTS=[];p.forEach(function(n){if(document.body.contains(n))typeset(n)})};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/τ/g,'tau ').replace(/\\tau/g,'tau ').replace(/µ|\\mu/g,'micro ').replace(/<[^>]+>/g,' ')}
+var RATE_LBL={easy:'Facile',medium:'Moyen',hard:'Difficile'};
+var RATE_COL={easy:'var(--easy)',medium:'var(--med)',hard:'var(--hard)'};
+
+/* ------------------------------------------------------------ schémas SVG */
+function plot(fn,x0,y0,w,h,xmax,ymin,ymax,n){
+  n=n||80;var d='';
+  for(var k=0;k<=n;k++){var x=xmax*k/n,y=fn(x);var X=x0+w*x/xmax,Y=y0+h-(y-ymin)/(ymax-ymin)*h;d+=(k?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)}
+  return d;
+}
+function axes(x0,y0,w,h,ylab,yzero){
+  var yz=yzero===undefined?y0+h:yzero;
+  return '<path class="sv-ink" stroke-width="1.6" d="M'+x0+' '+(y0+h+4)+'V'+(y0-8)+'M'+(x0-4)+' '+yz+'H'+(x0+w+10)+'"/>'+
+  '<path class="sf-ink" d="M'+x0+' '+(y0-12)+'l-4 8h8z M'+(x0+w+14)+' '+yz+'l-8 -4v8z"/>'+
+  '<text x="'+(x0+w+6)+'" y="'+(yz+18)+'" class="sf-ink">t</text><text x="'+(x0-6)+'" y="'+(y0-14)+'" text-anchor="end" class="sf-ink">'+ylab+'</text>';
+}
+function tauTicks(x0,yz,w,xmax){var s='';for(var k=1;k<=5&&k<=xmax;k++){var X=x0+w*k/xmax;s+='<path class="sv-ink" d="M'+X+' '+(yz-3)+'v6"/><text x="'+X+'" y="'+(yz+16)+'" text-anchor="middle" class="sf-m" font-size="11">'+(k===1?'':k)+'τ</text>'}return s}
+var FIG = {
+  structure:function(){return '<svg width="300" height="170" viewBox="0 0 300 170"><rect x="128" y="25" width="44" height="120" fill="var(--e)" opacity=".14"/><rect x="112" y="20" width="14" height="130" class="sv-c" stroke-width="2.4"/><rect x="174" y="20" width="14" height="130" class="sv-c" stroke-width="2.4"/><path class="sv-ink" stroke-width="2" d="M30 85H112M188 85H270"/><text x="119" y="14" text-anchor="middle" class="sf-c">A</text><text x="181" y="14" text-anchor="middle" class="sf-c">B</text><text x="150" y="166" text-anchor="middle" class="sf-m" font-size="12">isolant (diélectrique)</text><text x="60" y="76" class="sf-m" font-size="11">armature</text><text x="200" y="76" class="sf-m" font-size="11">armature</text></svg>'},
+  symbol:function(){return '<svg width="320" height="90" viewBox="0 0 320 90"><path class="sv-ink" stroke-width="2" d="M10 45H66M84 45H140"/><path class="sv-c" stroke-width="3.5" d="M66 22V68M84 22V68"/><text x="75" y="86" text-anchor="middle" class="sf-c">C</text><path class="sv-ink" stroke-width="2" d="M180 45H236M252 45H310"/><path class="sv-c" stroke-width="3.5" d="M236 22V68"/><path class="sv-c" stroke-width="3.5" d="M258 22Q246 45 258 68"/><text x="226" y="22" class="sf-ink" font-size="15">+</text><text x="245" y="86" text-anchor="middle" class="sf-m" font-size="12">polarisé</text></svg>'},
+  chargeMech:function(){var p='',m='';for(var k=0;k<5;k++){var y=40+k*22;p+='<text x="136" y="'+(y+5)+'" class="sf-q" font-size="16" font-weight="700">+</text>';m+='<text x="160" y="'+(y+5)+'" class="sf-qn" font-size="16" font-weight="700">−</text>'}
+    return '<svg width="300" height="190" viewBox="0 0 300 190"><rect x="118" y="25" width="12" height="110" class="sv-c" stroke-width="2.2"/><rect x="172" y="25" width="12" height="110" class="sv-c" stroke-width="2.2"/>'+p+m+'<path class="sv-ink" stroke-width="2" d="M118 80H60V165H138M184 80H240V165H162"/><path class="sv-ink" stroke-width="2.4" d="M142 148V182"/><path class="sv-ink" stroke-width="5" d="M158 155V175"/><path class="sv-i" stroke-width="2.4" d="M48 150V105"/><path class="sf-i" d="M48 99l-5 9h10z"/><text x="36" y="132" class="sf-i" text-anchor="end">i</text><text x="124" y="18" class="sf-ink" text-anchor="middle">A</text><text x="178" y="18" class="sf-ink" text-anchor="middle">B</text><text x="134" y="146" class="sf-ink" font-size="12">+</text></svg>'},
+  circuit:function(){return '<svg width="330" height="200" viewBox="0 0 330 200"><path class="sv-ink" stroke-width="2" d="M30 80V20H112M164 50H190M246 50H290V100M290 130V185H30V120M112 76V185"/><circle cx="112" cy="20" r="4" class="sv-ink" stroke-width="2"/><circle cx="112" cy="72" r="4" class="sv-ink" stroke-width="2"/><circle cx="160" cy="50" r="4" class="sv-ink" stroke-width="2"/><path class="sv-ink" stroke-width="2.6" d="M157 47L115 23"/><circle cx="30" cy="100" r="18" class="sv-ink" stroke-width="2"/><path class="sv-ink" stroke-width="2" d="M30 82V118"/><rect x="190" y="41" width="56" height="18" class="sv-r" stroke-width="2.4"/><path class="sv-c" stroke-width="3.6" d="M266 100H314M266 130H314"/><path class="sf-i" d="M178 50l-9 -5v10z"/><text x="172" y="72" class="sf-i">i</text><path class="sv-u" stroke-width="2" d="M240 32H198"/><path class="sf-u" d="M194 32l8 -4v8z"/><text x="212" y="26" class="sf-u">u<tspan font-size="9" dy="3">R</tspan></text><path class="sv-u" stroke-width="2" d="M322 140V92"/><path class="sf-u" d="M322 88l-4 8h8z"/><text x="300" y="80" class="sf-u" font-size="12">u<tspan font-size="9" dy="3">C</tspan></text><path class="sv-u" stroke-width="2" d="M8 122V80"/><path class="sf-u" d="M8 76l-4 8h8z"/><text x="0" y="66" class="sf-u">E</text><text x="104" y="14" class="sf-ink" font-size="11">1</text><text x="100" y="88" class="sf-ink" font-size="11">2</text><text x="150" y="38" class="sf-ink" font-size="12">K</text><text x="218" y="76" class="sf-r" text-anchor="middle">R</text><text x="256" y="120" class="sf-c" text-anchor="end">C</text><text x="296" y="96" class="sf-ink" font-size="11">A</text><text x="296" y="146" class="sf-ink" font-size="11">B</text></svg>'},
+  chargeU:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'u_C')+tauTicks(x0,y0+h,w,5.3)+'<path class="sv-m" stroke-dasharray="5 4" d="M'+x0+' '+(y0+h-h/1.1)+'H'+(x0+w)+'"/><text x="'+(x0-6)+'" y="'+(y0+h-h/1.1+4)+'" text-anchor="end" class="sf-u">E</text><path class="sv-r" stroke-width="1.6" d="M'+x0+' '+(y0+h)+'L'+(x0+w*1.15/5.3)+' '+(y0+h-h*1.15/1.1)+'"/><path class="sv-u" stroke-width="2.8" d="'+plot(function(x){return 1-Math.exp(-x)},x0,y0,w,h,5.3,0,1.1)+'"/><circle cx="'+(x0+w/5.3)+'" cy="'+(y0+h-h*0.632/1.1)+'" r="4" class="sf-t"/><text x="'+(x0+w/5.3+8)+'" y="'+(y0+h-h*0.632/1.1+14)+'" class="sf-t" font-size="11">0,63E</text></svg>'},
+  chargeI:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'i')+tauTicks(x0,y0+h,w,5.3)+'<text x="'+(x0-6)+'" y="'+(y0+h-h/1.1+4)+'" text-anchor="end" class="sf-i" font-size="11">E/R</text><path class="sv-r" stroke-width="1.6" d="M'+x0+' '+(y0+h-h/1.1)+'L'+(x0+w*1.05/5.3)+' '+(y0+h+h*0.05/1.1)+'"/><path class="sv-i" stroke-width="2.8" d="'+plot(function(x){return Math.exp(-x)},x0,y0,w,h,5.3,0,1.1)+'"/><circle cx="'+(x0+w/5.3)+'" cy="'+(y0+h-h*0.368/1.1)+'" r="4" class="sf-t"/><text x="'+(x0+w/5.3+8)+'" y="'+(y0+h-h*0.368/1.1-6)+'" class="sf-t" font-size="11">0,37 I₀</text></svg>'},
+  dechU:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'u_C')+tauTicks(x0,y0+h,w,5.3)+'<text x="'+(x0-6)+'" y="'+(y0+h-h/1.1+4)+'" text-anchor="end" class="sf-u">E</text><path class="sv-r" stroke-width="1.6" d="M'+x0+' '+(y0+h-h/1.1)+'L'+(x0+w*1.05/5.3)+' '+(y0+h+h*0.05/1.1)+'"/><path class="sv-u" stroke-width="2.8" d="'+plot(function(x){return Math.exp(-x)},x0,y0,w,h,5.3,0,1.1)+'"/><circle cx="'+(x0+w/5.3)+'" cy="'+(y0+h-h*0.368/1.1)+'" r="4" class="sf-t"/><text x="'+(x0+w/5.3+8)+'" y="'+(y0+h-h*0.368/1.1-6)+'" class="sf-t" font-size="11">0,37E</text></svg>'},
+  dechI:function(){var x0=40,y0=20,w=250,h=120,yz=y0+h*0.18;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'i',yz)+'<path class="sv-m" stroke-dasharray="5 4" d="M'+x0+' '+(y0+h)+'H'+(x0+w)+'"/><text x="'+(x0-6)+'" y="'+(y0+h+4)+'" text-anchor="end" class="sf-i" font-size="11">−E/R</text><path class="sv-i" stroke-width="2.8" d="'+plot(function(x){return -Math.exp(-x)},x0,y0,w,h,5.3,-1,0.22)+'"/></svg>'},
+  expo:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'')+'<path class="sv-u" stroke-width="2.6" d="'+plot(function(x){return Math.exp(-x)},x0,y0,w,h,5,0,1.1)+'"/><path class="sv-e" stroke-width="2.6" d="'+plot(function(x){return 1-Math.exp(-x)},x0,y0,w,h,5,0,1.1)+'"/><text x="70" y="40" class="sf-u">e<tspan font-size="9" dy="-6">−x</tspan></text><text x="190" y="40" class="sf-ink" fill="var(--e)" style="fill:var(--e)">1 − e<tspan font-size="9" dy="-6">−x</tspan></text></svg>'},
+  twoTau:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'u_C')+'<path class="sv-m" stroke-dasharray="5 4" d="M'+x0+' '+(y0+h-h/1.1)+'H'+(x0+w)+'"/><text x="'+(x0-6)+'" y="'+(y0+h-h/1.1+4)+'" text-anchor="end" class="sf-u">E</text><path class="sv-u" stroke-width="2.6" d="'+plot(function(x){return 1-Math.exp(-x/0.6)},x0,y0,w,h,5,0,1.1)+'"/><path class="sv-c" stroke-width="2.6" stroke-dasharray="7 5" d="'+plot(function(x){return 1-Math.exp(-x/1.6)},x0,y0,w,h,5,0,1.1)+'"/><text x="70" y="52" class="sf-u" font-size="12">τ₁</text><text x="150" y="88" class="sf-c" font-size="12">τ₂ > τ₁</text></svg>'},
+  tangent:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'u_C')+'<path class="sv-m" stroke-dasharray="5 4" d="M'+x0+' '+(y0+h-h/1.2)+'H'+(x0+w)+'"/><text x="'+(x0-6)+'" y="'+(y0+h-h/1.2+4)+'" text-anchor="end" class="sf-u">E</text><path class="sv-u" stroke-width="2.8" d="'+plot(function(x){return 1-Math.exp(-x)},x0,y0,w,h,5,0,1.2)+'"/><path class="sv-r" stroke-width="2" d="M'+x0+' '+(y0+h)+'L'+(x0+w*1.2/5)+' '+(y0)+'"/><path class="sv-t" stroke-dasharray="4 3" d="M'+(x0+w/5)+' '+(y0+h-h/1.2)+'V'+(y0+h)+'"/><text x="'+(x0+w/5)+'" y="'+(y0+h+16)+'" text-anchor="middle" class="sf-t" font-weight="700">τ</text></svg>'},
+  lin:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'ln(E − u_C)')+'<path class="sv-u" stroke-width="2.8" d="M'+x0+' '+(y0+12)+'L'+(x0+w*0.85)+' '+(y0+h-8)+'"/><text x="'+(x0-6)+'" y="'+(y0+16)+'" text-anchor="end" class="sf-u" font-size="11">ln E</text><text x="150" y="60" class="sf-t" font-size="12">pente = −1/τ</text></svg>'},
+  constI:function(){var x0=40,y0=20,w=250,h=120;return '<svg width="320" height="175" viewBox="0 0 320 175">'+axes(x0,y0,w,h,'u_C')+'<path class="sv-u" stroke-width="2.8" d="M'+x0+' '+(y0+h)+'L'+(x0+w)+' '+(y0+10)+'"/><text x="160" y="70" class="sf-t" font-size="12">pente = I / C</text></svg>'},
+  osc:function(){var x0=10,y0=10,w=300,h=150,tau=0.17,d1='',d2='';
+    function uc(x){var k=Math.floor(x),t=x-k;return k%2===0?1-Math.exp(-t/tau):Math.exp(-t/tau)}
+    function ur(x){var k=Math.floor(x);return k%2===0?1-uc(x):-uc(x)}
+    for(var k=0;k<=600;k++){var x=4*k/600;if(x>=3.999)x=3.999;var X=x0+w*x/4;d1+=(k?'L':'M')+X.toFixed(1)+' '+(y0+h/2-uc(x)*h*0.4).toFixed(1);d2+=(k?'L':'M')+X.toFixed(1)+' '+(y0+h/2-ur(x)*h*0.4).toFixed(1)}
+    var g='';for(var i=1;i<10;i++)g+='M'+(x0+i*w/10)+' '+y0+'v'+h;for(var j=1;j<8;j++)g+='M'+x0+' '+(y0+j*h/8)+'h'+w;
+    return '<svg width="320" height="175" viewBox="0 0 320 175"><rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" rx="6" class="sv-ink" stroke-width="1.6"/><path class="sv-m" stroke-width=".5" stroke-dasharray="2 3" d="'+g+'"/><path class="sv-u" stroke-width="2.4" d="'+d1+'"/><path class="sv-i" stroke-width="2" d="'+d2+'"/><text x="270" y="40" class="sf-u">u<tspan font-size="9" dy="3">C</tspan></text><text x="270" y="150" class="sf-i">u<tspan font-size="9" dy="3">R</tspan></text></svg>'}
+};
+
+/* ------------------------------------------------------------ thème */
+var SUN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+var MOON='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function paintTheme(){$('#themeBtn').innerHTML=document.documentElement.dataset.theme==='dark'?SUN:MOON}
+$('#themeBtn').onclick=function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rc-theme',t)}catch(e){}paintTheme()};
+paintTheme();
+
+/* ------------------------------------------------------------ navigation */
+var VIEW='dash';
+function go(v){
+  VIEW=v;
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===v)});
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
+  if(v==='dash')renderDash();
+  if(v==='cards')renderStudy(MAIN);
+  if(v==='revise'){REV.build();renderStudy(REV)}
+  if(v==='quiz')renderQuizSetup();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){go(t.dataset.v)}});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){go(b.dataset.go)}});
+
+/* ------------------------------------------------------------ decks */
+function Deck(id,box,builder){this.id=id;this.box=box;this.builder=builder;this.list=[];this.i=0;this.flip=false;this.cat='all';this.query=''}
+Deck.prototype.build=function(keep){
+  var cur=this.list[this.i];
+  this.list=this.builder(this);
+  if(keep&&cur){var j=this.list.indexOf(cur);this.i=j>=0?j:Math.min(this.i,Math.max(0,this.list.length-1))}
+  else this.i=Math.min(this.i,Math.max(0,this.list.length-1));
+};
+var MAIN=new Deck('main','#study',function(d){
+  var q=norm(d.query).trim();
+  return CARDS.filter(function(c){
+    if(d.cat!=='all'&&c.cat!==d.cat)return false;
+    if(!q)return true;
+    return q.split(/\s+/).every(function(w){return norm(c.q+' '+c.a+' '+c.tn+' '+c.ex+' '+CATMAP[c.cat].name).indexOf(w)>=0});
+  });
+});
+var REV=new Deck('rev','#studyRev',function(){
+  return CARDS.filter(function(c){return S.ratings[c.id]==='hard'||S.wrong[c.id]});
+});
+MAIN.build();
+
+/* ------------------------------------------------------------ rendu flashcards */
+function cardHTML(c,idx,total){
+  var cat=CATMAP[c.cat], r=S.ratings[c.id];
+  var tag='<span class="tag" style="background:color-mix(in srgb,'+cat.col+' 14%,transparent);color:'+cat.col+'"><span class="dot" style="background:'+cat.col+';width:8px;height:8px;border-radius:50%"></span>'+cat.name+'</span>';
+  var rated=r?'<span class="rated" style="color:'+RATE_COL[r]+'">● '+RATE_LBL[r]+'</span>':(S.wrong[c.id]?'<span class="rated" style="color:var(--hard)">● erreur au quiz</span>':'');
+  var fig=c.fig&&FIG[c.fig]?'<div class="fig">'+FIG[c.fig]()+'</div>':'';
+  var back='<div class="qq">'+c.q+'</div>'+
+    '<div class="blk ans">'+c.a.replace(/\n/g,' ')+'</div>'+fig+
+    (c.tn?'<div class="blk"><h4>Explication en tunisien</h4><div class="tnbox ar" lang="ar">'+c.tn+'</div></div>':'')+
+    (c.ex?'<div class="blk"><h4>Exemple</h4><div class="exbox">'+c.ex+'</div></div>':'');
+  return '<div class="scene"><div class="card" id="theCard" tabindex="0" role="button" aria-label="Retourner la carte">'+
+    '<div class="face front"><div class="head">'+tag+rated+'</div><div class="body"><div class="num">Carte '+(idx+1)+' / '+total+'</div><div class="q">'+c.q+'</div>'+
+    '<div class="hint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>Clique ou appuie sur Espace pour voir la réponse</div></div></div>'+
+    '<div class="face back"><div class="head">'+tag+rated+'</div><div class="body">'+back+'</div></div></div></div>';
+}
+function renderStudy(D){
+  var box=$(D.box);
+  if(D===MAIN)renderChips();
+  if(!D.list.length){
+    box.innerHTML=D===REV?
+      '<div class="panel empty"><h3>Aucune carte à réviser 🎉</h3><p class="muted">Marque des cartes comme « Difficile » ou fais un quiz : les cartes ratées apparaîtront ici.</p><div class="btns" style="justify-content:center"><button class="btn primary" data-go="cards">Étudier les flashcards</button><button class="btn" data-go="quiz">Faire un quiz</button></div></div>':
+      '<div class="panel empty"><h3>Aucun résultat</h3><p class="muted">Essaie un autre mot-clé (ex. « énergie », « tau », « tangente », « ln »).</p></div>';
+    return;
+  }
+  var c=D.list[D.i], n=D.list.length;
+  var seenN=D.list.filter(function(x){return S.seen[x.id]}).length;
+  var pct=Math.round(100*seenN/n);
+  var title=D===REV?'Révision ciblée · cartes difficiles ou ratées':(D.query?'Résultats pour « '+D.query.replace(/</g,'&lt;')+' »':(D.cat==='all'?'Toutes les cartes':CATMAP[D.cat].name));
+  box.innerHTML='<div class="deckinfo"><b style="color:var(--ink)">'+title+'</b><div class="prog" title="'+pct+'% vues"><i style="width:'+pct+'%;background:linear-gradient(90deg,var(--accent),var(--c))"></i></div><span>'+seenN+'/'+n+' vues · '+pct+' %</span></div>'+
+    cardHTML(c,D.i,n)+
+    '<div class="rate" id="rateBox"></div>'+
+    '<div class="controls"><div class="grp"><button class="btn" id="prevB">← Précédente</button><button class="btn" id="nextB">Suivante →</button></div>'+
+    '<div class="grp"><button class="btn" id="flipB">Retourner</button><button class="btn" id="shufB">Mélanger</button>'+(D===MAIN&&(D.cat!=='all'||D.query)?'<button class="btn ghost" id="allB">Toutes les cartes</button>':'')+'</div></div>';
+  var card=$('#theCard',box);
+  if(D.flip)card.classList.add('flip');
+  card.addEventListener('click',function(e){if(e.target.closest('.back .body')&&card.classList.contains('flip'))return;doFlip(D)});
+  $('#prevB',box).onclick=function(){move(D,-1)};
+  $('#nextB',box).onclick=function(){move(D,1)};
+  $('#flipB',box).onclick=function(){doFlip(D)};
+  $('#shufB',box).onclick=function(){D.list=shuffle(D.list);D.i=0;D.flip=false;renderStudy(D);toast('Cartes mélangées')};
+  var ab=$('#allB',box);if(ab)ab.onclick=function(){D.cat='all';D.query='';$('#q').value='';D.build();D.i=0;renderStudy(D)};
+  renderRate(D);
+  typeset(box);
+}
+function renderRate(D){
+  var box=$('#rateBox',$(D.box));if(!box)return;
+  var c=D.list[D.i];
+  if(!D.flip){box.innerHTML='<span class="muted" style="font-size:.85rem">Retourne la carte, puis évalue ta maîtrise</span>';return}
+  var r=S.ratings[c.id];
+  box.innerHTML=['easy','medium','hard'].map(function(k,ix){var cls={easy:'easy',medium:'med',hard:'hard'}[k];
+    return '<button class="btn '+cls+(r===k?' sel':'')+'" data-r="'+k+'">'+RATE_LBL[k]+' <span class="kbd hide-sm">'+(ix+1)+'</span></button>'}).join('');
+  box.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){rate(D,b.dataset.r)}});
+}
+function doFlip(D){
+  D.flip=!D.flip;
+  var card=$('#theCard',$(D.box));if(card)card.classList.toggle('flip',D.flip);
+  if(D.flip){var c=D.list[D.i];if(!S.seen[c.id]){S.seen[c.id]=Date.now();save();updateBadges();updateDeckInfo(D)}}
+  renderRate(D);
+}
+function updateDeckInfo(D){
+  var box=$(D.box),n=D.list.length,s=D.list.filter(function(x){return S.seen[x.id]}).length,p=Math.round(100*s/n);
+  var bar=$('.deckinfo .prog i',box),sp=$('.deckinfo > span',box);
+  if(bar)bar.style.width=p+'%'; if(sp)sp.textContent=s+'/'+n+' vues · '+p+' %';
+}
+function move(D,dx){
+  if(!D.list.length)return;
+  D.i=(D.i+dx+D.list.length)%D.list.length;D.flip=false;renderStudy(D);
+}
+function rate(D,r){
+  var c=D.list[D.i];
+  S.ratings[c.id]=r; S.seen[c.id]=S.seen[c.id]||Date.now();
+  if(r!=='hard')delete S.wrong[c.id];
+  save();updateBadges();
+  toast('Carte marquée : '+RATE_LBL[r]);
+  if(D===REV){var before=D.list.length;D.build(true);
+    if(D.list.length<before){D.i=Math.min(D.i,Math.max(0,D.list.length-1));D.flip=false;renderStudy(D);return}}
+  setTimeout(function(){move(D,1)},260);
+}
+function renderChips(){
+  var box=$('#chips');
+  var html='<button class="chip'+(MAIN.cat==='all'?' on':'')+'" data-c="all">Tout <small>'+CARDS.length+'</small></button>';
+  CATS.forEach(function(c){var n=CARDS.filter(function(x){return x.cat===c.id}).length;
+    html+='<button class="chip'+(MAIN.cat===c.id?' on':'')+'" data-c="'+c.id+'"><span class="dot" style="background:'+c.col+';width:8px;height:8px;border-radius:50%"></span>'+c.name+' <small>'+n+'</small></button>'});
+  box.innerHTML=html;
+  box.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){MAIN.cat=b.dataset.c;MAIN.i=0;MAIN.flip=false;MAIN.build();renderStudy(MAIN)}});
+}
+
+/* ------------------------------------------------------------ recherche */
+var qT;
+$('#q').addEventListener('input',function(){
+  clearTimeout(qT);var v=this.value;
+  qT=setTimeout(function(){MAIN.query=v;MAIN.cat='all';MAIN.i=0;MAIN.flip=false;MAIN.build();if(VIEW!=='cards')go('cards');else renderStudy(MAIN)},180);
+});
+
+/* ------------------------------------------------------------ tableau de bord */
+function counts(list){
+  var o={seen:0,easy:0,medium:0,hard:0};
+  list.forEach(function(c){if(S.seen[c.id])o.seen++;var r=S.ratings[c.id];if(r)o[r]++});
+  return o;
+}
+function renderDash(){
+  var o=counts(CARDS), n=CARDS.length, pct=Math.round(100*o.seen/n);
+  var R=62,C=2*Math.PI*R;
+  $('#ring').innerHTML='<svg width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--c)"/></linearGradient></defs><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="var(--bg2)" stroke-width="13"/><circle cx="75" cy="75" r="'+R+'" fill="none" stroke="url(#rg)" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+C*(1-pct/100)+'" style="transition:stroke-dashoffset .8s"/></svg><div class="val"><div><b>'+pct+'%</b><span>progression</span></div></div>';
+  var tiles=[
+    ['Cartes révisées',o.seen+' / '+n,'var(--accent)'],
+    ['Faciles',o.easy,'var(--easy)'],
+    ['Moyennes',o.medium,'var(--med)'],
+    ['Difficiles',o.hard,'var(--hard)'],
+    ['Meilleur quiz',S.quiz.runs?S.quiz.best+' %':'—','var(--c)']];
+  $('#stats').innerHTML=tiles.map(function(t){return '<div class="panel stat"><span><i style="background:'+t[2]+'"></i>'+t[0]+'</span><b>'+t[1]+'</b></div>'}).join('');
+  $('#catGrid').innerHTML=CATS.map(function(c){
+    var L=CARDS.filter(function(x){return x.cat===c.id}),k=counts(L),m=L.length;
+    var pe=100*k.easy/m,pm=100*k.medium/m,ph=100*k.hard/m,pu=100*(k.seen-k.easy-k.medium-k.hard)/m;
+    return '<button class="panel cat" data-cat="'+c.id+'"><div class="top"><h3>'+c.name+'</h3><span class="dot" style="background:'+c.col+'"></span></div>'+
+      '<div class="meta">'+m+' cartes · '+k.seen+' vues · '+Math.round(100*k.seen/m)+' %</div>'+
+      '<div class="prog"><i style="width:'+pe+'%;background:var(--easy)"></i><i style="width:'+pm+'%;background:var(--med)"></i><i style="width:'+ph+'%;background:var(--hard)"></i><i style="width:'+Math.max(0,pu)+'%;background:var(--accent);opacity:.5"></i></div></button>';
+  }).join('');
+  document.querySelectorAll('#catGrid .cat').forEach(function(b){b.onclick=function(){MAIN.cat=b.dataset.cat;MAIN.query='';$('#q').value='';MAIN.i=0;MAIN.flip=false;MAIN.build();go('cards')}});
+  updateBadges();
+}
+function updateBadges(){var n=CARDS.filter(function(c){return S.ratings[c.id]==='hard'||S.wrong[c.id]}).length;var b=$('#revBadge');b.textContent=n;b.style.display=n?'':'none'}
+$('#resetBtn').onclick=function(){if(confirm('Effacer toute ta progression (cartes vues, évaluations, quiz) ?')){S={ratings:{},seen:{},wrong:{},quiz:{best:0,runs:0,last:null},pos:{}};save();MAIN.build();renderDash();toast('Progression réinitialisée')}};
+
+/* ------------------------------------------------------------ quiz */
+var QZ=null;
+function renderQuizSetup(){
+  var box=$('#quizBox');
+  var opts='<option value="all">Tous les chapitres ('+QUIZ.length+' questions)</option>'+CATS.map(function(c){var n=QUIZ.filter(function(q){return q.cat===c.id}).length;return n?'<option value="'+c.id+'">'+c.name+' ('+n+')</option>':''}).join('');
+  var last=S.quiz.last?'<p class="muted" style="margin:0">Dernier score : <b>'+S.quiz.last+' %</b> · meilleur : <b>'+S.quiz.best+' %</b> · '+S.quiz.runs+' quiz terminés</p>':'<p class="muted" style="margin:0">Teste-toi avec des QCM corrigés et expliqués. Les questions ratées alimentent ta révision ciblée.</p>';
+  box.innerHTML='<div class="panel qsetup"><h2>Quiz QCM</h2>'+last+
+    '<div class="row"><label class="f">Chapitre<select id="qzCat">'+opts+'</select></label>'+
+    '<label class="f">Nombre de questions<select id="qzN"><option value="10">10 questions</option><option value="20">20 questions</option><option value="999">Toutes</option></select></label></div>'+
+    '<div class="btns"><button class="btn primary" id="qzGo">Commencer le quiz</button></div></div>';
+  $('#qzGo').onclick=function(){
+    var cat=$('#qzCat').value,n=+$('#qzN').value;
+    var pool=QUIZ.filter(function(q){return cat==='all'||q.cat===cat});
+    var qs=shuffle(pool).slice(0,n).map(function(q){var order=shuffle(q.opts.map(function(_,i){return i}));return {q:q,order:order}});
+    QZ={qs:qs,i:0,score:0,answered:false,wrong:[]};
+    renderQuestion();
+  };
+}
+function renderQuestion(){
+  QZ.answered=false;
+  var box=$('#quizBox'),it=QZ.qs[QZ.i],q=it.q,cat=CATMAP[q.cat];
+  var pct=Math.round(100*QZ.i/QZ.qs.length);
+  box.innerHTML='<div class="panel qcard"><div class="qtop"><span>Question '+(QZ.i+1)+' / '+QZ.qs.length+'</span><span class="tag" style="background:color-mix(in srgb,'+cat.col+' 14%,transparent);color:'+cat.col+'">'+cat.name+'</span><span>Score : '+QZ.score+'</span></div>'+
+    '<div class="prog" style="margin-bottom:16px"><i style="width:'+pct+'%;background:linear-gradient(90deg,var(--accent),var(--c))"></i></div>'+
+    '<div class="qtext">'+q.q+'</div><div class="opts">'+it.order.map(function(oi,k){return '<button class="opt" data-o="'+oi+'"><span class="l">'+'ABCD'[k]+'</span><span>'+q.opts[oi]+'</span></button>'}).join('')+'</div>'+
+    '<div class="why" id="why"></div><div class="btns" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" id="qzQuit">Abandonner</button><button class="btn primary" id="qzNext" disabled>Question suivante →</button></div></div>';
+  box.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){answer(+b.dataset.o)}});
+  $('#qzNext').onclick=function(){QZ.i++;if(QZ.i>=QZ.qs.length)renderScore();else renderQuestion()};
+  $('#qzQuit').onclick=renderQuizSetup;
+  typeset(box);
+}
+function answer(o){
+  if(QZ.answered)return;QZ.answered=true;
+  var it=QZ.qs[QZ.i],q=it.q,ok=o===q.ans,box=$('#quizBox');
+  box.querySelectorAll('.opt').forEach(function(b){var v=+b.dataset.o;b.disabled=true;if(v===q.ans)b.classList.add('ok');else if(v===o)b.classList.add('ko')});
+  if(ok){QZ.score++}else{QZ.wrong.push(q);if(q.card){S.wrong[q.card]=true;save();updateBadges()}}
+  var card=BYID[q.card];
+  var w=$('#why');
+  w.innerHTML=(ok?'<b class="okt">✔ Bonne réponse.</b> ':'<b class="kot">✘ Réponse incorrecte.</b> La bonne réponse est : <b>'+q.opts[q.ans]+'</b>. ')+
+    '<div style="margin-top:6px">'+q.why+'</div>'+(card&&!ok?'<div class="muted" style="margin-top:8px;font-size:.85rem">La carte « '+card.q+' » a été ajoutée à ta révision ciblée.</div>':'');
+  w.classList.add('on');
+  typeset(w);
+  var nb=$('#qzNext');nb.disabled=false;nb.focus();
+}
+function renderScore(){
+  var n=QZ.qs.length,pct=Math.round(100*QZ.score/n);
+  S.quiz.runs++;S.quiz.last=pct;S.quiz.best=Math.max(S.quiz.best||0,pct);save();
+  var msg=pct>=90?'Excellent, tu maîtrises le chapitre !':pct>=70?'Très bien, encore quelques points à consolider.':pct>=50?'Pas mal : révise les cartes ratées.':'Courage : reprends les flashcards puis retente le quiz.';
+  var list=QZ.wrong.map(function(q){return '<div class="it"><b>'+q.q+'</b><br><span style="color:var(--easy)">✔ '+q.opts[q.ans]+'</span><div class="muted" style="margin-top:4px">'+q.why+'</div></div>'}).join('');
+  var box=$('#quizBox');
+  box.innerHTML='<div class="panel score"><div class="muted">Score final</div><div class="big">'+pct+' %</div><div style="font-weight:600">'+QZ.score+' / '+n+' bonnes réponses</div><p class="muted">'+msg+'</p>'+
+    '<div class="btns" style="justify-content:center"><button class="btn primary" id="qzAgain">Nouveau quiz</button>'+(QZ.wrong.length?'<button class="btn" data-go="revise">Réviser les cartes ratées</button>':'')+'</div>'+
+    (list?'<div class="review-list"><h3 style="margin-top:8px">À revoir</h3>'+list+'</div>':'')+'</div>';
+  $('#qzAgain').onclick=renderQuizSetup;
+  typeset(box);
+}
+
+/* ------------------------------------------------------------ clavier */
+document.addEventListener('keydown',function(e){
+  if(e.target.matches('input,select,textarea'))return;
+  var D=VIEW==='cards'?MAIN:VIEW==='revise'?REV:null;
+  if(VIEW==='quiz'&&QZ&&$('.qcard')){
+    var k='abcd'.indexOf(e.key.toLowerCase());
+    if(k>=0&&!QZ.answered){var b=document.querySelectorAll('.opt')[k];if(b)b.click()}
+    if(e.key==='Enter'&&QZ.answered){var nb=$('#qzNext');if(nb&&!nb.disabled)nb.click()}
+    return;
+  }
+  if(!D||!D.list.length)return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();doFlip(D)}
+  else if(e.key==='ArrowRight')move(D,1);
+  else if(e.key==='ArrowLeft')move(D,-1);
+  else if(e.key.toLowerCase()==='s'){D.list=shuffle(D.list);D.i=0;D.flip=false;renderStudy(D);toast('Cartes mélangées')}
+  else if(D.flip&&'123'.indexOf(e.key)>=0)rate(D,['easy','medium','hard'][+e.key-1]);
+});
+
+/* ------------------------------------------------------------ démarrage */
+renderDash();
+})();
+</script>
+</body>
+</html>
